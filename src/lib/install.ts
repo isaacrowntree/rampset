@@ -10,6 +10,10 @@ export type InstallRoute =
   /** iPhone/iPad: Share → Add to Home Screen (Safari, and Chrome/Firefox/Edge
    * there since iOS 16.4). */
   | "ios"
+  /** iPhone Safari 26: Share sits under the ••• beside the address. */
+  | "ios-more"
+  /** iPhone Safari 27 and later: Share sits under the three lines beside it. */
+  | "ios-menu"
   /** Safari on a Mac: File → Add to Dock (Sonoma and later). */
   | "mac-safari"
   /** Android without the prompt (Firefox): ⋮ → Add to Home screen. */
@@ -45,7 +49,13 @@ export function installRoute(env: InstallEnv): InstallRoute | null {
   if (android && (IN_APP.test(ua) || /; wv\)/.test(ua))) return "in-app-android";
 
   if (env.canPrompt) return "prompt";
-  if (ios) return "ios";
+  if (ios) {
+    // iPhone Safari has moved Share twice: into the ••• menu (26), then into the
+    // three-line menu beside the address (27). iPads still show Share itself.
+    const safari = /iPhone|iPod/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|OPT\/|Ddg\//.test(ua);
+    const version = safari ? Number(/Version\/(\d+)/.exec(ua)?.[1] ?? 0) : 0;
+    return version >= 27 ? "ios-menu" : version === 26 ? "ios-more" : "ios";
+  }
   if (android && /Firefox\//.test(ua)) return "android-menu";
   if (/Macintosh/.test(ua) && /Version\/[\d.]+.*Safari\//.test(ua) && !/Chrome|Chromium|Edg|Firefox/.test(ua)) {
     return "mac-safari";

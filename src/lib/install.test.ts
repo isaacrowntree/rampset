@@ -52,9 +52,17 @@ describe("installRoute", () => {
   });
 
   it("walks every iOS browser through Share → Add to Home Screen, iPad included", () => {
-    expect(installRoute(env(UA.iosSafari))).toBe("ios");
     expect(installRoute(env(UA.iosChrome))).toBe("ios");
     expect(installRoute(env(UA.ipadSafari, { maxTouchPoints: 5 }))).toBe("ios");
+  });
+
+  it("follows Share as iPhone Safari moves it: its own button, then ••• (26), then the three lines (27)", () => {
+    const on = (v: string) => UA.iosSafari.replace("Version/26.0", `Version/${v}`);
+    expect(installRoute(env(on("18.6")))).toBe("ios");
+    expect(installRoute(env(on("26.2")))).toBe("ios-more");
+    expect(installRoute(env(on("27.0")))).toBe("ios-menu");
+    expect(installRoute(env(on("28.1")))).toBe("ios-menu");
+    expect(installRoute(env(UA.ipadSafari.replace("Version/26.0", "Version/27.0"), { maxTouchPoints: 5 }))).toBe("ios");
   });
 
   it("sends in-app browsers out to a real one first", () => {

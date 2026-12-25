@@ -54,6 +54,20 @@ test.describe("iPhone Safari", () => {
     await expect(card).toBeHidden();
   });
 
+  for (const [version, button] of [["26.0", "the three dots"], ["27.0", "the three lines"]] as const) {
+    test(`Safari ${version} is shown ${button}, where its Share button went`, async ({ phone }) => {
+      const p = await phone();
+      const ua = iphone.userAgent.replace(/Version\/[\d.]+/, `Version/${version}`);
+      await p.context.addInitScript((v) => Object.defineProperty(navigator, "userAgent", { value: v }), ua);
+      await createAccount(p.page, "Isaac");
+
+      const card = p.page.getByRole("region", { name: "Add Rampset to your Home Screen" });
+      await expect(card.getByRole("img", { name: button })).toBeVisible();
+      await expect(card).toContainText("View More");
+      await card.screenshot({ path: `test-results/install-${version}.png` });
+    });
+  }
+
   test("the installed app never offers to install itself", async ({ phone }) => {
     const p = await phone();
     // Launched from the Home Screen, iOS says so on navigator.standalone.
