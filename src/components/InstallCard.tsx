@@ -147,7 +147,7 @@ function B({ children }: { children: ReactNode }) {
 
 function Step({ n }: { n: number }) {
   return (
-    <span aria-hidden className="mono flex h-5 w-5 flex-none items-center justify-center rounded-full bg-fill text-[11px] text-ink">
+    <span aria-hidden className="mono type-plate flex h-5 w-5 flex-none items-center justify-center rounded-full bg-fill text-[11px] text-ink">
       {n}
     </span>
   );

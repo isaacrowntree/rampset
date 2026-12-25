@@ -37,7 +37,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Main"
-      className={`glass-strong rounded-full fixed inset-x-4 bottom-[max(env(safe-area-inset-bottom),12px)] z-40 mx-auto grid grid-cols-5 px-2 py-1.5 [transition:max-width_360ms_cubic-bezier(0.32,0.72,0.28,1)] ${
+      className={`glass-strong type-chrome rounded-full fixed inset-x-4 bottom-[max(env(safe-area-inset-bottom),12px)] z-40 mx-auto grid grid-cols-5 px-2 py-1.5 [transition:max-width_360ms_cubic-bezier(0.32,0.72,0.28,1)] ${
         minimized ? "max-w-64" : "max-w-md"
       }`}
     >
@@ -83,7 +83,7 @@ export function BottomNav() {
             </span>
             <span
               className={`overflow-hidden transition-[height,opacity,margin-top,scale] duration-300 ${
-                minimized ? "mt-0 h-0 scale-75 opacity-0" : "mt-0.5 h-[13px] opacity-100"
+                minimized ? "mt-0 h-0 scale-75 opacity-0" : "mt-0.5 h-[calc(13px*var(--type))] opacity-100"
               }`}
             >
               {label}

@@ -408,7 +408,7 @@ function ProgramExerciseSheet({
           else setConfirmRemove(true);
         }}
         className={`mt-5 w-full rounded-full py-3.5 text-[15px] font-semibold ${
-          confirmRemove ? "bg-plate-25 text-black" : "glass text-danger"
+          confirmRemove ? "bg-danger text-on-danger" : "glass text-danger light:bg-danger/7 light:shadow-none"
         }`}
       >
         {confirmRemove ? `Remove ${ex.name} — tap to confirm` : "Remove from program"}
@@ -586,7 +586,7 @@ function AddExerciseSheet({
         onKeyDown={(e) => e.key === "Enter" && void createNew()}
         data-selectable
       />
-      <div className="mb-3 grid grid-cols-3 gap-2">
+      <div className="type-chrome mb-3 grid grid-cols-3 gap-2">
         {(["weighted", "bodyweight", "timed"] as const).map((k) => (
           <button
             key={k}
@@ -720,7 +720,7 @@ function DaySheet({
             else setConfirmDelete(true);
           }}
           className={`mt-5 w-full rounded-full py-3.5 text-[15px] font-semibold ${
-            confirmDelete ? "bg-plate-25 text-black" : "glass text-danger"
+            confirmDelete ? "bg-danger text-on-danger" : "glass text-danger light:bg-danger/7 light:shadow-none"
           }`}
         >
           {confirmDelete ? `Delete ${day.name} — tap to confirm` : "Delete day"}

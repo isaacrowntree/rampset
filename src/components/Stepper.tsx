@@ -22,7 +22,7 @@ export function Stepper({
         <button
           aria-label={`Decrease ${label.toLowerCase()} (now ${value})`}
           onClick={() => onStep(-1)}
-          className="flex h-11 w-11 items-center justify-center rounded-full bg-fill text-[22px] font-light text-ink"
+          className="type-plate flex h-11 w-11 items-center justify-center rounded-full bg-control text-[22px] font-light text-control-ink"
         >
           −
         </button>
@@ -36,7 +36,7 @@ export function Stepper({
         <button
           aria-label={`Increase ${label.toLowerCase()} (now ${value})`}
           onClick={() => onStep(1)}
-          className="flex h-11 w-11 items-center justify-center rounded-full bg-fill text-[22px] font-light text-ink"
+          className="type-plate flex h-11 w-11 items-center justify-center rounded-full bg-control text-[22px] font-light text-control-ink"
         >
           +
         </button>

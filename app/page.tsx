@@ -106,7 +106,7 @@ export default function HomePage() {
         deloadOffered &&
         !deloadTaken &&
         !active && (
-        <div className="mb-4 flex items-center gap-3.5 glass p-4 ring-1 ring-plate-15/40">
+        <div className="reflow mb-4 flex items-center gap-3.5 glass p-4 ring-1 ring-plate-15/40">
           <p className="flex-1 text-[13.5px] leading-snug text-ink-dim">
             <strong className="font-semibold text-ink">
               {formatGap(daysSince)} since your last workout.
@@ -346,7 +346,7 @@ function DeloadButton({
   return (
     <button
       onClick={apply}
-      className="flex-none rounded-xl bg-plate-15 px-4 py-2.5 text-sm font-semibold text-black"
+      className="flex-none rounded-xl bg-plate-15 px-4 py-2.5 text-sm font-semibold text-black light:ring-1 light:ring-gold"
     >
       Deload −{Math.round(pct * 100)}%
     </button>

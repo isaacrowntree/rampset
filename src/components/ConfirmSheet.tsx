@@ -40,7 +40,7 @@ export function ConfirmSheet({
         <button
           onClick={onConfirm}
           className={`w-full rounded-full py-3.5 text-[17px] font-semibold ${
-            tone === "positive" ? "bg-plate-10 text-black" : "bg-plate-25 text-black"
+            tone === "positive" ? "bg-go text-on-go" : "bg-danger text-on-danger"
           }`}
         >
           {confirmLabel}

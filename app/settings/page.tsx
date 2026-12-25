@@ -280,8 +280,8 @@ export default function SettingsPage() {
       <div className="mb-5 glass">
         <div className="flex items-center gap-3 border-b border-line px-4 py-3.5">
           <span
-            className="disp flex h-8 w-8 flex-none items-center justify-center rounded-full text-[12px] text-white"
-            style={{ background: user.accent === "green" ? "var(--plate-10)" : "var(--plate-20)" }}
+            className="disp type-plate flex h-8 w-8 flex-none items-center justify-center rounded-full text-[12px] text-white"
+            style={{ background: "var(--accent)" }}
             aria-hidden
           >
             {user.name[0]?.toUpperCase()}

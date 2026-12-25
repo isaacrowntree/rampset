@@ -98,7 +98,7 @@ export default function ExerciseProgressPage() {
               <div className="eyebrow mb-1">Personal best</div>
               <div className="disp flex items-center gap-1.5 text-[19px]">
                 {best ? bestLabel(exercise.kind, best.value) : "—"}
-                {best && <span className="text-[15px] text-plate-15">★</span>}
+                {best && <span className="text-[15px] text-gold">★</span>}
               </div>
               {best && (
                 <div className="mono mt-0.5 text-[12px] text-ink-faint">
@@ -163,7 +163,7 @@ function MetricChart({ def, points }: { def: MetricDef; points: number[] }) {
           {delta && (
             <span
               className={`mono text-[11px] ${
-                summary.delta > 0 ? "text-plate-10" : "text-ink-faint"
+                summary.delta > 0 ? "text-success" : "text-ink-faint"
               }`}
             >
               {delta}

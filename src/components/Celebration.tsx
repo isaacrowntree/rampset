@@ -52,14 +52,14 @@ export function Celebration({
         </span>
       </div>
 
-      <h2 className="text-center text-[22px] font-bold leading-7">Workout complete</h2>
+      <h2 className="text-center text-[22px] font-bold leading-[28px]">Workout complete</h2>
       <p className="mt-1 text-center text-[15px] text-ink-dim">
         {workouts === 1
           ? "Your first one. Here’s to many more."
           : `That’s ${workouts.toLocaleString()} workouts so far.`}
       </p>
 
-      <div className="mt-4 flex items-baseline justify-center gap-1.5" aria-hidden>
+      <div className="reflow mt-4 flex items-baseline justify-center gap-1.5" aria-hidden>
         <span ref={countRef} className="rounded-num text-[44px] leading-none">
           0
         </span>

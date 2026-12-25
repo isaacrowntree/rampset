@@ -96,7 +96,7 @@ function MadcowCard({
         <span className="mono text-xs text-ink-faint">top {fmtWeight(top)}</span>
       </div>
       {ex.exercise.note && (
-        <p className="mb-1 text-[12.5px] italic text-plate-15">“{ex.exercise.note}”</p>
+        <p className="mb-1 text-[12.5px] italic text-gold-text">“{ex.exercise.note}”</p>
       )}
       <div className="mt-1.5 flex flex-col">
         {ramp.map((set, i) => (
@@ -164,7 +164,7 @@ function Check({ done, kind }: { done: boolean; kind: RampSet["kind"] }) {
   return (
     <span
       className={`h-7 w-7 flex-none rounded-full border-2 ${
-        top ? "border-accent bg-accent-soft" : "border-line"
+        top ? "border-accent bg-accent-soft" : "border-line light:border-accent/85"
       }`}
     />
   );

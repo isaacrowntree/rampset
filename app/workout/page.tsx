@@ -381,7 +381,7 @@ function WorkoutScreen() {
                     setMenuOpen(false);
                     void askDiscard();
                   }}
-                  className="flex w-full items-center gap-2.5 px-4 py-3 text-left text-[14px] font-medium text-plate-25"
+                  className="flex w-full items-center gap-2.5 px-4 py-3 text-left text-[14px] font-medium text-danger"
                 >
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
                     <path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13" />
@@ -428,7 +428,7 @@ function WorkoutScreen() {
           last set is logged, rather than reaching for the header. */}
       <button
         onClick={() => void askFinish()}
-        className="mt-8 block w-full rounded-full bg-plate-10 py-3.5 text-center text-[17px] font-semibold text-black"
+        className="mt-8 block w-full rounded-full bg-go py-3.5 text-center text-[17px] font-semibold text-on-go"
       >
         {editId ? "Save workout" : "Finish workout"}
       </button>
@@ -484,12 +484,12 @@ function WorkoutScreen() {
               onChange={(e) => setNoteDraft(e.target.value)}
               placeholder="How did it go? Bar speed, aches, PRs, what to change next time…"
               rows={4}
-              className="w-full resize-none rounded-[12px] bg-fill p-3.5 text-[16px] leading-snug text-ink outline-none placeholder:text-ink-faint focus:ring-2 focus:ring-accent"
+              className="w-full resize-none rounded-[12px] bg-field p-3.5 text-[16px] leading-snug text-ink outline-none placeholder:text-ink-faint focus:ring-2 focus:ring-accent"
             />
             <div className="mt-4 flex gap-3">
               <button
                 onClick={() => setNoteOpen(false)}
-                className="glass flex-1 rounded-full py-3.5 text-[15px] font-medium text-ink"
+                className="glass flex-1 rounded-full py-3.5 text-[15px] font-medium text-ink light:bg-accent-soft light:text-(--accent-text) light:shadow-none"
               >
                 Cancel
               </button>

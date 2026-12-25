@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* `light:` — for the rare control whose light treatment isn't a token swap. */
+@custom-variant light (:root[data-theme="light"] &);
+
 /* ————— Design tokens: Apple's system palette, and the plates are its colors —————
  * Dark is the home skin: true black, then UIKit's grouped cell greys. The IWF
  * plate colors (25 red · 20 blue · 15 yellow · 10 green · 5 white) map onto
@@ -29,6 +32,18 @@
   --accent-text: #409cff; /* 4.9:1 on #2C2C2E, where #0A84FF is 3.8 */
   --success-text: #30d158;
   --danger-text: #ff453a; /* 5.3:1 on black */
+  --gold: var(--plate-15); /* PR stars, the body-weight line */
+  --gold-text: var(--plate-15); /* exercise cues */
+
+  /* Controls. Named apart from the plates and fills they borrow from so the
+   * light skin can color them for white. */
+  --control: var(--fill); /* secondary buttons: steppers, Dismiss */
+  --control-ink: var(--ink);
+  --field: var(--fill); /* text fields and notes */
+  --go: var(--plate-10); /* finish, save */
+  --on-go: #000000;
+  --danger: var(--plate-25);
+  --on-danger: #000000;
 
   /* UIKit-shaped springs as linear() curves; each duration IS its settle
    * time — shorter clips the tail, longer stalls. */
@@ -46,7 +61,44 @@ body[data-accent="green"] {
   --accent-text: #30d158;
 }
 
+/* ————— Text size —————
+ * --text-scale is the phone's own text-size setting (src/lib/textScale.ts).
+ * --type is what text multiplies by: the same number, except inside .type-*
+ * boxes, which can only hold so much. As in iOS's own styles, big type grows
+ * by a fixed amount at most and the smallest type never shrinks.
+ * Spacing stays in px: only words grow. */
+:root {
+  --text-scale: 1;
+  --type: var(--text-scale);
+}
+@utility text-* {
+  font-size: max(
+    min(--value([length]), 11px),
+    min(calc(--value([length]) * var(--type)), calc(--value([length]) + 36px))
+  );
+}
+@utility leading-* {
+  line-height: min(calc(--value([length]) * var(--type)), calc(--value([length]) + 36px));
+}
+.type-plate,
+.set-plate {
+  --type: min(var(--text-scale), 1.3);
+}
+.type-chrome,
+.nav-inline {
+  --type: min(var(--text-scale), 1.35);
+}
+.type-field,
+.menu-surface,
+input {
+  --type: min(var(--text-scale), 2);
+}
+
 @theme inline {
+  --spacing: 4px;
+  --text-xs: max(11px, calc(12px * var(--type)));
+  --text-sm: calc(14px * var(--type));
+  --text-base: calc(16px * var(--type));
   --color-oled: var(--oled);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
@@ -59,6 +111,15 @@ body[data-accent="green"] {
   --color-accent: var(--accent);
   --color-on-accent: var(--on-accent);
   --color-accent-soft: var(--accent-soft);
+  --color-gold: var(--gold);
+  --color-gold-text: var(--gold-text);
+  --color-control: var(--control);
+  --color-control-ink: var(--control-ink);
+  --color-field: var(--field);
+  --color-go: var(--go);
+  --color-on-go: var(--on-go);
+  --color-danger: var(--danger);
+  --color-on-danger: var(--on-danger);
   --color-plate-25: var(--plate-25);
   --color-plate-20: var(--plate-20);
   --color-plate-15: var(--plate-15);
@@ -71,34 +132,57 @@ body[data-accent="green"] {
 }
 
 /* ————— Light skin (per-user) —————
- * UIKit's light grouped palette. Plates take Apple's light system colors;
- * text tints darken where the dark-mode hue fails contrast on white. */
+ * Not dark inverted: a platform floor and white plates. The page is a cool
+ * steel deep enough that white cells stand up off it on soft shadows, ink is
+ * blue-black, and what dark says with glow, light says with solid color.
+ * Hues are the plates', taken down until they hold on white. Ratios in the
+ * comments are against the worse of white and the page. */
 :root[data-theme="light"] {
   color-scheme: light;
-  --plate-25: #ff3b30;
-  --plate-20: #007aff;
+  --plate-25: #ee2b24;
+  --plate-20: #0067e6; /* white label 5.1:1 */
   --plate-15: #ffcc00;
-  --plate-10: #34c759;
-  --plate-5: #d1d1d6;
-  --oled: #f2f2f7;
+  --plate-10: #1b9e4b; /* black label 6:1 */
+  --plate-5: #aab1be; /* a white plate has to be steel to show on white */
+  --oled: #e6eaf2; /* keep THEME_COLOR (UserContext) in step */
   --surface: #ffffff;
-  --surface-2: #f2f2f7;
-  --surface-3: #e5e5ea;
-  --line: rgba(60, 60, 67, 0.29);
-  --fill: rgba(118, 118, 128, 0.12);
-  --ink: #000000;
-  --ink-dim: #48484a;
-  --ink-faint: #6c6c70; /* ≥4.5:1 on white and #F2F2F7 */
-  --accent-soft: rgba(0, 122, 255, 0.12);
-  --accent-text: #0062cc; /* 5.6:1 on #F2F2F7 */
-  --success-text: #1e7a34;
-  --danger-text: #d70015; /* 5.5:1 on #F2F2F7 — #FF3B30 is 3.3 */
+  --surface-2: #eef1f7;
+  --surface-3: #d3dae6;
+  --line: rgba(38, 54, 92, 0.17);
+  --fill: rgba(52, 78, 140, 0.1);
+  --ink: #0a1020;
+  --ink-dim: #3c4456; /* 8.1:1 */
+  --ink-faint: #565e70; /* 5.4:1 */
+  --accent-soft: rgba(0, 103, 230, 0.14);
+  --accent-glow: rgba(0, 103, 230, 0.5);
+  --accent-text: #0056c7; /* 5.5:1; 4.6:1 on accent-soft */
+  --success-text: #0a6a2f; /* 5.6:1 */
+  --danger-text: #c0141c; /* 5.2:1 */
+  --field: #ffffff;
+  --gold: #b57600; /* 3.1:1, marks only */
+  --gold-text: #8a5a00; /* 4.9:1 */
+  --control: var(--accent-soft);
+  --control-ink: var(--accent-text);
+  --go: #00853b; /* white label 4.7:1 */
+  --on-go: #ffffff;
+  --danger: #d61f1f; /* white label 5.1:1 */
+  --on-danger: #ffffff;
+
+  /* Light from above: a contact edge, then a wide soft fall-off. Tinted with
+   * the ink, never neutral black. */
+  --lift: 0 0 0 0.5px rgba(24, 38, 76, 0.1), 0 1px 2px rgba(24, 38, 76, 0.08),
+    0 10px 24px -12px rgba(24, 38, 76, 0.22);
+  --float: 0 0 0 0.5px rgba(24, 38, 76, 0.14), 0 2px 6px rgba(24, 38, 76, 0.1),
+    0 18px 40px -10px rgba(24, 38, 76, 0.36);
 }
 :root[data-theme="light"] body[data-accent="green"] {
-  --accent: #248a3d; /* fills: white label 4.4:1 at large/bold sizes */
-  --accent-text: #1e7a34; /* text: 5.3:1 on white, 4.8:1 on #F2F2F7 */
+  --accent: #00853b; /* white label 4.7:1 */
+  --accent-text: #0a6a2f; /* 5.6:1; 4.6:1 on accent-soft */
   --on-accent: #ffffff;
-  --accent-soft: rgba(52, 199, 89, 0.15);
+  --accent-soft: rgba(0, 133, 59, 0.14);
+  --accent-glow: rgba(0, 133, 59, 0.45);
+  --control: var(--accent-soft);
+  --control-ink: var(--accent-text);
 }
 
 html {
@@ -214,8 +298,8 @@ svg {
 /* Large title — UIKit's 34pt bold. */
 .large-title {
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
-  font-size: 34px;
-  line-height: 41px;
+  font-size: min(calc(34px * var(--type)), 60px);
+  line-height: min(calc(41px * var(--type)), 70px);
   font-weight: 700;
   letter-spacing: 0.01em;
 }
@@ -233,6 +317,16 @@ svg {
 [role="dialog"] .glass,
 [role="alertdialog"] .glass {
   background: var(--surface-2);
+}
+:root[data-theme="light"] [role="dialog"] .glass,
+:root[data-theme="light"] [role="alertdialog"] .glass {
+  background: var(--surface); /* the sheet is the page color here */
+}
+/* White cells lift off the page. Through Tailwind's shadow slot, so a cell
+ * wearing a ring utility keeps its lift. */
+:root[data-theme="light"] .glass {
+  --tw-shadow: var(--lift);
+  box-shadow: var(--tw-ring-shadow), var(--tw-shadow);
 }
 
 /* Floating chrome: real Liquid Glass. */
@@ -290,22 +384,24 @@ svg {
 }
 
 :root[data-theme="light"] .glass-strong {
-  border-color: rgba(0, 0, 0, 0.08);
-  background: rgba(255, 255, 255, 0.72);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    0 12px 36px rgba(0, 0, 0, 0.14);
+  border-color: transparent;
+  /* Denser than dark's: dark text ghosts through white glass far more. */
+  background: rgba(250, 251, 254, 0.94);
+  box-shadow: inset 0 1px 0 #ffffff, var(--float);
+}
+/* The active tab is lit in the lifter's tint, not raised in white. */
+:root[data-theme="light"] .dock-lens {
+  background: var(--accent-soft);
+  box-shadow: none;
 }
 :root[data-theme="light"] .sheet-surface {
   background: var(--oled);
 }
-:root[data-theme="light"] [role="dialog"] .glass,
-:root[data-theme="light"] [role="alertdialog"] .glass {
-  background: var(--surface);
-}
-:root[data-theme="light"] input.setfield {
-  background: var(--fill);
-  border-color: transparent;
+/* Fields are wells: a tinted floor with a lip, so they read as typed-in
+ * values and not as gray buttons. */
+:root[data-theme="light"] input.setfield:not(:focus) {
+  background: var(--surface-2);
+  border-color: var(--line);
 }
 
 @keyframes sheet-up {
@@ -359,7 +455,7 @@ svg {
   background: #30d158;
 }
 :root[data-theme="light"] .ios-switch:checked {
-  background: #34c759;
+  background: var(--plate-10);
 }
 .ios-switch:checked::after {
   transform: translateX(20px);
@@ -384,9 +480,9 @@ svg {
   box-shadow: 0 16px 48px rgba(0, 0, 0, 0.6);
 }
 :root[data-theme="light"] .menu-surface {
-  border-color: rgba(0, 0, 0, 0.08);
-  background: rgba(249, 249, 249, 0.94);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.18);
+  border-color: transparent;
+  background: rgba(252, 253, 255, 0.97);
+  box-shadow: var(--float);
 }
 
 /* Pull-down menus grow out of the button that opened them (top-right). */
@@ -415,7 +511,7 @@ svg {
     translate 200ms ease;
 }
 :root[data-theme="light"] .nav-inline {
-  background: rgba(242, 242, 247, 0.9);
+  background: rgba(230, 234, 242, 0.92);
 }
 
 /* Segmented control thumb: the raised pill that springs between segments. */
@@ -427,7 +523,11 @@ svg {
   transition: transform 470ms var(--spring-snappy);
 }
 :root[data-theme="light"] .segment-thumb {
-  background: #ffffff;
+  background: var(--accent);
+  box-shadow: 0 2px 6px -1px var(--accent-glow);
+}
+:root[data-theme="light"] .segment[aria-selected="true"] {
+  color: var(--on-accent);
 }
 /* Segments answer with the thumb, not the global press-shrink. */
 .segment:active {
@@ -446,6 +546,11 @@ svg {
       0 0 0 1.5px rgba(48, 209, 88, 0.55),
       0 12px 44px rgba(48, 209, 88, 0.35);
   }
+}
+
+/* Light has no glow to breathe, so the whole bar turns green. */
+:root[data-theme="light"] .rest-over {
+  background: color-mix(in srgb, var(--plate-10) 14%, #ffffff);
 }
 
 /* Finish celebration: each plate drops onto the bar and settles. */
@@ -545,6 +650,46 @@ svg {
   outline: 3px dashed var(--plate-fill);
   outline-offset: -3px;
 }
+/* Light: an empty set is already the load's color, thin and pale, and fills
+ * in when it's done. The edge is the hue taken toward black, because yellow
+ * and steel have no edge of their own on white. */
+:root[data-theme="light"] .set-plate {
+  --plate-edge: color-mix(in srgb, var(--plate-fill) 54%, #101828);
+  background: color-mix(in srgb, var(--plate-fill) 9%, #ffffff);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--plate-edge) 84%, #ffffff);
+}
+:root[data-theme="light"] .set-plate[data-next] {
+  box-shadow:
+    inset 0 0 0 1px var(--plate-edge),
+    inset 0 0 0 3px var(--plate-fill),
+    0 0 0 3px color-mix(in srgb, var(--plate-fill) 28%, transparent);
+}
+:root[data-theme="light"] .set-plate[data-bonus][data-state="empty"] {
+  background: transparent;
+  box-shadow: none;
+  outline-color: var(--accent-text);
+}
+:root[data-theme="light"] .set-plate[data-state="done"] {
+  background:
+    radial-gradient(circle closest-side, transparent 0 74%, rgba(0, 0, 0, 0.14) 76% 80%, transparent 82%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, 0.1)),
+    var(--plate-fill);
+  box-shadow:
+    inset 0 0 0 1px var(--plate-edge),
+    inset 0 0 0 3px rgba(0, 0, 0, 0.1),
+    0 5px 12px -4px color-mix(in srgb, var(--plate-edge) 70%, transparent);
+}
+:root[data-theme="light"] .set-plate[data-state="partial"] {
+  background: #ffffff;
+  box-shadow:
+    inset 0 0 0 1px var(--plate-edge),
+    inset 0 0 0 4.5px var(--plate-fill);
+}
+:root[data-theme="light"] .set-plate[data-state="zero"] {
+  background: transparent;
+  box-shadow: none;
+  outline-color: var(--plate-edge);
+}
 @keyframes plate-pop {
   from {
     scale: 0.82;
@@ -587,8 +732,8 @@ svg {
 
 /* Section header — iOS 26 style: sentence case, footnote, secondary. */
 .eyebrow {
-  font-size: 13px;
-  line-height: 18px;
+  font-size: calc(13px * var(--type));
+  line-height: calc(18px * var(--type));
   letter-spacing: -0.005em;
   color: var(--ink-faint);
   font-weight: 500;
@@ -622,7 +767,7 @@ input.setfield {
   width: 100%;
   padding: 7px 0;
   /* 16px floor: anything smaller makes iOS zoom the page on focus. */
-  font-size: 16px;
+  font-size: calc(16px * var(--type));
   font-variant-numeric: tabular-nums;
 }
 input.setfield:focus {
@@ -641,6 +786,52 @@ input.setfield::-webkit-inner-spin-button {
 input.setfield[type="number"] {
   -moz-appearance: textfield;
   appearance: textfield;
+}
+
+/* ————— Larger text —————
+ * Side-by-side rows run out of width: let them stack when they no longer
+ * fit, and let names wrap instead of truncating — as iOS lists do. */
+:root[data-text-size="large"] {
+  overflow-wrap: break-word;
+  /* Not where the far end is an icon: that keeps its corner. */
+  .justify-between:not(.flex-nowrap, :has(> svg:last-child)),
+  .reflow {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+  :is(.justify-between, .reflow) > .flex-1 {
+    flex-basis: auto;
+  }
+  .truncate {
+    overflow: visible;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .menu-surface {
+    width: max-content;
+    max-width: calc(100vw - 24px);
+  }
+  /* Last time's numbers take the first line, the fields and tick the second. */
+  .set-grid {
+    grid-template-columns: 44px 1fr 1fr 44px;
+  }
+  input.setfield:not(.set-grid > *) {
+    width: 5.5em;
+    max-width: 100%;
+  }
+  .set-grid > :nth-child(2) {
+    grid-column: 2 / -1;
+  }
+  .set-grid > :nth-child(3) {
+    grid-column-start: 2;
+  }
+  .set-grid > :last-child {
+    grid-column-start: 4;
+  }
+}
+/* iOS zooms the page into any field under 16px. */
+:root[data-text-size="small"] :is(input, textarea) {
+  font-size: 16px;
 }
 
 /* Last in the file: must beat the light-skin glass rules, which tie it on

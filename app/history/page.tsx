@@ -168,7 +168,7 @@ export default function HistoryPage() {
           <Link href="/workout" className="glass row block p-4 ring-1 ring-accent/40">
             <div className="mb-2 flex items-baseline justify-between gap-2">
               <h2 className="disp truncate text-[15.5px]">{data.active.dayLabel}</h2>
-              <span className="mono flex flex-none items-center gap-1.5 text-xs text-plate-10">
+              <span className="mono flex flex-none items-center gap-1.5 text-xs text-success">
                 <span className="h-1.5 w-1.5 rounded-full bg-plate-10 motion-safe:animate-pulse" aria-hidden />
                 in progress
               </span>
@@ -210,7 +210,7 @@ export default function HistoryPage() {
                   <span className="truncate">{w.dayLabel}</span>
                   {data.prWorkouts.has(w.id) && (
                     <span
-                      className="flex-none text-[13px] text-plate-15"
+                      className="flex-none text-[13px] text-gold"
                       title="Personal record"
                       aria-label="Personal record"
                     >
@@ -385,11 +385,11 @@ function Calendar({
 
   return (
     <div className="glass p-4" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
-      <div className="mb-2 flex items-center justify-between">
+      <div className="mb-2 flex flex-nowrap items-center justify-between">
         <button
           aria-label="Previous month"
           onClick={() => go(-1)}
-          className="flex h-8 w-8 items-center justify-center rounded-full text-ink-dim active:bg-fill"
+          className="flex h-8 w-8 items-center justify-center rounded-full text-ink-dim light:text-(--accent-text) active:bg-fill"
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden>
             <path d="M15 6l-6 6 6 6" />
@@ -402,7 +402,7 @@ function Calendar({
           aria-label="Next month"
           onClick={() => go(1)}
           disabled={atCurrentMonth}
-          className="flex h-8 w-8 items-center justify-center rounded-full text-ink-dim active:bg-fill disabled:opacity-30"
+          className="flex h-8 w-8 items-center justify-center rounded-full text-ink-dim light:text-(--accent-text) active:bg-fill disabled:opacity-30"
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden>
             <path d="M9 6l6 6-6 6" />
@@ -411,7 +411,7 @@ function Calendar({
       </div>
       <div
         key={monthOffset}
-        className="mono grid grid-cols-7 gap-1 text-center text-[12px] motion-safe:animate-[sheet-backdrop_180ms_ease]"
+        className="mono type-field grid grid-cols-7 gap-1 text-center text-[12px] motion-safe:animate-[sheet-backdrop_180ms_ease]"
       >
         {["M", "T", "W", "T", "F", "S", "S"].map((d, i) => (
           <span key={i} className="py-1 text-[11px] font-semibold text-ink-faint">
@@ -433,7 +433,7 @@ function Calendar({
                 trained
                   ? isToday
                     ? "bg-white"
-                    : "bg-plate-10 shadow-[0_0_5px_1px_rgba(52,201,121,0.6)]"
+                    : "bg-plate-10 shadow-[0_0_5px_1px_rgba(52,201,121,0.6)] light:shadow-none"
                   : "bg-transparent"
               }`}
             />

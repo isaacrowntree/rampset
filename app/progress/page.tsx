@@ -94,7 +94,7 @@ export default function ProgressPage() {
           name="Body weight"
           sub={`${data.bw[data.bw.length - 1]}kg`}
           points={data.bw.slice(-40)}
-          color="var(--plate-15)"
+          color="var(--gold)"
           unit="kg"
         />
       )}
@@ -151,13 +151,13 @@ function Row({
   const delta = deltaLabel(summary, unit);
 
   return (
-    <div className="flex min-h-[44px] items-center gap-3 px-4 py-3">
+    <div className="reflow flex min-h-[44px] items-center gap-3 px-4 py-3">
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5 text-[17px]">
           <span className="truncate">{name}</span>
           {isPR && (
             <span
-              className="flex-none text-[12px] text-plate-15"
+              className="flex-none text-[12px] text-gold"
               title="New personal record"
               aria-label="New personal record"
             >

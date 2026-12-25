@@ -59,7 +59,7 @@ export function SegmentedControl<T extends string>({
             aria-selected={selected}
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(o.value)}
-            className={`segment relative z-10 min-h-[32px] px-3 text-[13px] transition-colors duration-200 ${
+            className={`segment type-field relative z-10 min-h-[32px] px-3 text-[13px] transition-colors duration-200 ${
               selected ? "font-semibold text-ink" : "font-medium text-ink-dim"
             }`}
           >

@@ -104,7 +104,7 @@ export function SyncStatusRow() {
       </div>
       <span
         aria-hidden
-        className={`mono ${tone === "warn" ? "text-plate-25" : tone === "ok" ? "text-plate-10" : "text-ink-faint"}`}
+        className={`mono ${tone === "warn" ? "text-danger" : tone === "ok" ? "text-success" : "text-ink-faint"}`}
       >
         {tone === "warn" ? "!" : tone === "ok" ? "✓" : "–"}
       </span>

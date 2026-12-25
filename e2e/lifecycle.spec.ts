@@ -237,6 +237,13 @@ test("settings stick across a restart, and the theme follows to another phone", 
   await p.page.getByRole("switch", { name: "Gym has 25kg plates" }).click();
   await p.page.getByRole("tab", { name: "Light" }).click();
   await expect(p.page.locator("html")).toHaveAttribute("data-theme", "light");
+  // The browser's own chrome goes light too, and stays light across tabs.
+  const chrome = p.page.locator('meta[name="theme-color"]');
+  await expect(chrome).toHaveAttribute("content", "#e6eaf2");
+  await p.page.getByRole("navigation").getByRole("link", { name: "Progress" }).click();
+  await expect(p.page.getByRole("heading", { name: "Progress" })).toBeVisible();
+  await expect(chrome).toHaveAttribute("content", "#e6eaf2");
+  await openSettings(p.page);
 
   await p.page.reload();
   await expect(p.page.locator("html")).toHaveAttribute("data-theme", "light");

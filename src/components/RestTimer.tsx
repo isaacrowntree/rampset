@@ -272,7 +272,7 @@ export function RestTimerBar({
       role="status"
       aria-label={running ? `Resting — suggested ${suggestion} seconds` : undefined}
       aria-hidden={!running}
-      className={`glass-strong fixed inset-x-3 bottom-[max(env(safe-area-inset-bottom),14px)] z-50 mx-auto flex max-w-md items-center gap-3.5 rounded-[30px] py-2.5 pl-3 pr-2.5 ${
+      className={`glass-strong type-chrome fixed inset-x-3 bottom-[max(env(safe-area-inset-bottom),14px)] z-50 mx-auto flex max-w-md items-center gap-3.5 rounded-[30px] py-2.5 pl-3 pr-2.5 ${
         overdue ? "rest-over" : ""
       } ${
         running
@@ -311,7 +311,7 @@ export function RestTimerBar({
       <button
         onClick={onDismiss}
         tabIndex={running ? 0 : -1}
-        className="min-h-[44px] rounded-full bg-fill px-4 text-[15px] font-semibold text-ink"
+        className="min-h-[44px] rounded-full bg-control px-4 text-[15px] font-semibold text-control-ink"
       >
         Dismiss
       </button>

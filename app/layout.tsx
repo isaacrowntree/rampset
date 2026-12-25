@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { AppShell } from "@/components/AppShell";
 import { ServiceWorkerRegistrar } from "@/components/ServiceWorkerRegistrar";
+import { TEXT_SCALE_SCRIPT } from "@/lib/textScale";
 
 export const metadata: Metadata = {
   title: "Rampset",
@@ -36,7 +37,6 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#000000",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -52,6 +52,10 @@ export default function RootLayout({
     // The inline script below sets data-theme before hydration, on purpose.
     <html lang="en" suppressHydrationWarning>
       <head>
+        {/* Not in the viewport export: Next writes that back on every
+            navigation, turning the light skin's browser chrome black again.
+            UserContext sets it to the skin's page color. */}
+        <meta name="theme-color" content="#000000" />
         {/* Apply the saved skin before first paint — no dark→light flash for
             the light-theme user. Defaults to dark until a user is resolved. */}
         <script
@@ -60,6 +64,8 @@ export default function RootLayout({
               "try{document.documentElement.dataset.theme=localStorage.getItem('liftlog.theme')||'dark'}catch(e){}",
           }}
         />
+        {/* Same reason: the phone's text size, in the first frame. */}
+        <script dangerouslySetInnerHTML={{ __html: TEXT_SCALE_SCRIPT }} />
       </head>
       <body
         className="antialiased"

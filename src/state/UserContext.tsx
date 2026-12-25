@@ -49,6 +49,9 @@ const UserContext = createContext<UserContextValue>({
   leave: async () => {},
 });
 
+/** Browser/OS chrome per skin: each skin's page color (--oled in globals.css). */
+const THEME_COLOR = { dark: "#000000", light: "#e6eaf2" } as const;
+
 export function UserProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [ready, setReady] = useState(false);
@@ -120,7 +123,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
     // The browser/OS chrome color follows the skin, not just the page.
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute("content", theme === "light" ? "#f2f2f7" : "#000000");
+      ?.setAttribute("content", THEME_COLOR[theme]);
     // Persist so the inline boot script can apply it before first paint on
     // the next launch (no dark→light flash for the light-skin user).
     try {

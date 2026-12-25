@@ -145,11 +145,11 @@ function ExerciseCard({
         )}
       </div>
       {ex.exercise.note && (
-        <p className="mb-1 text-[12.5px] italic text-plate-15">“{ex.exercise.note}”</p>
+        <p className="mb-1 text-[12.5px] italic text-gold-text">“{ex.exercise.note}”</p>
       )}
 
       <div
-        className={`grid gap-2 border-b border-line pb-1 pt-2 text-[12px] font-semibold text-ink-faint ${
+        className={`set-grid type-field grid gap-2 border-b border-line pb-1 pt-2 text-[12px] font-semibold text-ink-faint ${
           timed || bodyweight
             ? "grid-cols-[28px_1fr_76px_44px]"
             : "grid-cols-[28px_1fr_76px_64px_44px]"
@@ -189,7 +189,7 @@ function ExerciseCard({
 
       <button
         onClick={addRow}
-        className="mt-2 w-full rounded-xl border border-dashed border-line py-2 text-[13px] font-medium text-ink-dim"
+        className="mt-2 w-full rounded-xl border border-dashed border-line py-2 text-[13px] font-medium text-ink-dim light:border-accent/85 light:bg-accent-soft light:text-(--accent-text)"
       >
         + Add set
       </button>

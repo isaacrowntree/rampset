@@ -44,7 +44,7 @@ export function AppHeader({ title, sub }: { title?: string; sub?: string }) {
         <div className="flex h-11 items-center justify-center text-[17px] font-semibold">{name}</div>
       </div>
       {/* UIKit large title: 34pt bold on the tab root, trailing avatar. */}
-      <header className="mb-3 flex items-center justify-between gap-3 pt-3">
+      <header className="mb-3 flex flex-nowrap items-center justify-between gap-3 pt-3">
         <div className="min-w-0">
           {title ? (
             <h1 ref={titleRef} className="large-title truncate">
@@ -62,8 +62,8 @@ export function AppHeader({ title, sub }: { title?: string; sub?: string }) {
           href="/settings"
           aria-current={pathname === "/settings" ? "page" : undefined}
           aria-label={`Account settings (${user?.name ?? ""})${signedOut ? " — signed out, sync paused" : ""}`}
-          className="disp relative flex h-11 w-11 flex-none items-center justify-center rounded-full text-[15px] text-white"
-          style={{ backgroundColor: user?.accent === "green" ? "var(--plate-10)" : "var(--plate-20)" }}
+          className="disp type-plate relative flex h-11 w-11 flex-none items-center justify-center rounded-full text-[15px] text-white"
+          style={{ backgroundColor: "var(--accent)" }}
         >
           {user?.name[0]?.toUpperCase() ?? ""}
           {/* Sync is paused, and it's only otherwise visible in Settings. */}

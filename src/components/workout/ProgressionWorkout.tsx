@@ -162,7 +162,7 @@ function WorkTab({
             )}
           </div>
           {ex.exercise.note && (
-            <p className="mb-2.5 -mt-1.5 text-[12.5px] italic text-plate-15">
+            <p className="mb-2.5 -mt-1.5 text-[12.5px] italic text-gold-text">
               “{ex.exercise.note}”
             </p>
           )}
@@ -273,7 +273,7 @@ function PlateRow({
         <button
           aria-label="Add a bonus set"
           onClick={() => setAddedSets((n) => n + 1)}
-          className="flex aspect-square w-full items-center justify-center rounded-full text-[24px] font-light text-ink-faint outline-2 -outline-offset-2 outline-dashed outline-surface-3"
+          className="type-plate flex aspect-square w-full items-center justify-center rounded-full text-[24px] font-light text-ink-faint outline-2 -outline-offset-2 outline-dashed outline-surface-3 light:bg-surface light:text-(--accent-text) light:outline-accent/85"
         >
           +
         </button>
@@ -543,7 +543,7 @@ function ExerciseSheet({
           onBlur={saveNote}
           placeholder="A form reminder shown under this exercise during the workout"
           rows={2}
-          className="w-full resize-none rounded-[12px] bg-fill p-3 text-[16px] leading-snug text-ink outline-none placeholder:text-ink-faint focus:ring-2 focus:ring-accent"
+          className="w-full resize-none rounded-[12px] bg-field p-3 text-[16px] leading-snug text-ink outline-none placeholder:text-ink-faint focus:ring-2 focus:ring-accent"
         />
         {weighted && (
           <>
