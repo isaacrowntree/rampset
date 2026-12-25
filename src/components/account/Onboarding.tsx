@@ -15,6 +15,7 @@ import {
   createAccount,
   passkeysSupported,
   signInWithPasskey,
+  signInWithPreviousPasskey,
   type AuthConfig,
 } from "@/lib/auth";
 import { getTemplate } from "@/lib/programTemplates";
@@ -55,6 +56,8 @@ export function Onboarding() {
         <Welcome
           accounts={config.accounts}
           canRecover={config.email}
+          movedFrom={config.movedFrom}
+          onMoved={(account) => setStep({ kind: "add-passkey", account })}
           onCreate={() => setStep({ kind: "create" })}
           onRecover={() => setStep({ kind: "recover" })}
           onSignedIn={adopt}
@@ -139,12 +142,17 @@ function Screen({ title, onBack, children }: { title: string; onBack?: () => voi
 function Welcome({
   accounts,
   canRecover,
+  movedFrom,
+  onMoved,
   onCreate,
   onRecover,
   onSignedIn,
 }: {
   accounts: boolean;
   canRecover: boolean;
+  /** Rampset's previous hostname: passkeys made there need their own sign-in. */
+  movedFrom?: string;
+  onMoved: (account: Account) => void;
   onCreate: () => void;
   onRecover: () => void;
   onSignedIn: (account: Account) => Promise<void>;
@@ -154,12 +162,12 @@ function Welcome({
   const [hint, setHint] = useState(false);
   const supported = passkeysSupported();
 
-  const signIn = async () => {
+  const signIn = async (run: () => Promise<void>) => {
     setBusy(true);
     setError(null);
     setHint(false);
     try {
-      await onSignedIn(await signInWithPasskey());
+      await run();
     } catch (e) {
       const message = authErrorMessage(e, "Couldn't sign in — try again.");
       // Dismissed: most often there was no passkey to pick. Point the way.
@@ -212,9 +220,18 @@ function Welcome({
             <button className={PRIMARY} disabled={!supported || busy} onClick={onCreate}>
               Create account
             </button>
-            <button className={SECONDARY} disabled={!supported || busy} onClick={() => void signIn()}>
+            <button className={SECONDARY} disabled={!supported || busy} onClick={() => void signIn(async () => onSignedIn(await signInWithPasskey()))}>
               {busy ? "Signing in…" : "Sign in with passkey"}
             </button>
+            {movedFrom && (
+              <button
+                className="min-h-[44px] py-3 text-[15px] text-accent"
+                disabled={!supported || busy}
+                onClick={() => void signIn(async () => onMoved(await signInWithPreviousPasskey()))}
+              >
+                Joined at {movedFrom}? Bring your account
+              </button>
+            )}
             {/* The slot is always there, so the buttons above don't jump when
                 the server's answer about email arrives. */}
             <button

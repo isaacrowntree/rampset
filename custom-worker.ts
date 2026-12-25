@@ -11,6 +11,7 @@ import handler from "./.open-next/worker.js";
 import { SyncJournal as OpLog } from "durable-sync/server";
 import { AuthDurableObject } from "durable-auth/server";
 import { withSecurityHeaders } from "./src/server/securityHeaders";
+import { relatedOrigins, type MoveEnv } from "./src/server/moved";
 
 /** One instance per account (idFromName(userId)): the single-threaded
  * consistency point that orders that user's sync ops.
@@ -37,7 +38,7 @@ export class Auth extends AuthDurableObject {}
 const worker = {
   ...handler,
   async fetch(req: Request, env: unknown, ctx: unknown) {
-    const res: Response = await handler.fetch(req, env, ctx);
+    const res: Response = relatedOrigins(req.url, env as MoveEnv) ?? (await handler.fetch(req, env, ctx));
     // A WebSocket upgrade's response can't be rebuilt.
     if (res.status === 101) return res;
     return withSecurityHeaders(res, new URL(req.url).pathname);

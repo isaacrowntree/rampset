@@ -1,10 +1,10 @@
 /**
- * LiftLog on Cloudflare Workers via @opennextjs/cloudflare.
+ * Rampset on Cloudflare Workers via @opennextjs/cloudflare.
  * https://opennext.js.org/cloudflare
  */
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "liftlog",
+  "name": "rampset",
   "main": "custom-worker.ts",
   "compatibility_date": "2026-06-01",
   "compatibility_flags": [
@@ -15,12 +15,18 @@
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
-  // One origin only. A workers.dev or preview URL would serve the same
-  // accounts under a second hostname — its own passkey scope and cookies.
+  // No workers.dev or preview URLs: each would serve the same accounts under
+  // another hostname — its own passkey scope, cookies and on-device data.
   "workers_dev": false,
   "preview_urls": false,
   "routes": [
     {
+      "pattern": "rampset.app",
+      "custom_domain": true
+    },
+    {
+      // The address before rampset.app. It must stay: it sends people on, and
+      // vouches for their old passkeys at the new one (src/server/moved.ts).
       "pattern": "liftlog.zackdesign.biz",
       "custom_domain": true
     }
@@ -30,7 +36,7 @@
       // Self-reference service binding required by the OpenNext cache layer.
       // The service name must match this worker's name.
       "binding": "WORKER_SELF_REFERENCE",
-      "service": "liftlog"
+      "service": "rampset"
     }
   ],
   "images": {
@@ -74,7 +80,11 @@
   //   openssl rand -base64 32 | bunx wrangler secret put AUTH_CODE_SECRET
   "send_email": [{ "name": "EMAIL" }],
   "vars": {
-    "EMAIL_FROM": "noreply@zackdesign.biz"
+    "EMAIL_FROM": "noreply@zackdesign.biz",
+    // Only for an instance that changed address: see src/server/moved.ts.
+    // Self-hosting? Delete both.
+    "APP_ORIGIN": "https://rampset.app",
+    "PREVIOUS_ORIGIN": "https://liftlog.zackdesign.biz"
   },
   // Optional. Per client IP on sign-in and email routes; per account on
   // sync and backup. Period is 10 or 60 seconds.

@@ -17,6 +17,8 @@ const auth = {
   authConfig: vi.fn(async () => ({ accounts: true, email: true, turnstileSiteKey: null })),
   createAccount: vi.fn(async () => ACCOUNT),
   signInWithPasskey: vi.fn(async () => ACCOUNT),
+  signInWithPreviousPasskey: vi.fn(async () => ACCOUNT),
+  addPasskey: vi.fn(async () => {}),
   passkeysSupported: () => true,
 };
 vi.mock("@/lib/auth", async (orig) => ({ ...(await orig<object>()), ...auth }));
@@ -62,6 +64,19 @@ describe("Onboarding", () => {
     await userEvent.type(screen.getByRole("textbox", { name: "Your name" }), "Silvana");
     await userEvent.click(screen.getByRole("button", { name: "Create with passkey" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("You're offline");
+  });
+
+  // Old passkeys sign in once; the account then needs one for this address.
+  it("brings an account over from the previous address, then adds a passkey", async () => {
+    auth.authConfig.mockResolvedValueOnce({
+      accounts: true, email: true, turnstileSiteKey: null, movedFrom: "old.example",
+    } as never);
+    render(<Onboarding />);
+    await userEvent.click(await screen.findByRole("button", { name: /Joined at old\.example/ }));
+    await userEvent.click(await screen.findByRole("button", { name: "Add passkey" }));
+    expect(auth.addPasskey).toHaveBeenCalled();
+    await waitFor(() => expect(adopt).toHaveBeenCalledWith(ACCOUNT));
+    expect(auth.signInWithPasskey).not.toHaveBeenCalled();
   });
 
   it("starts on this device when the server has no accounts", async () => {

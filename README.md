@@ -113,6 +113,18 @@ Then, once deployed:
 4. **Bot protection** (optional): create a Turnstile widget and set the
    `TURNSTILE_SITE_KEY` var and `TURNSTILE_SECRET_KEY` secret. Sign-up and
    recovery then ask for a Turnstile check.
+5. **Your domain:** put it in `routes` in `wrangler.jsonc`, and delete the
+   `APP_ORIGIN` and `PREVIOUS_ORIGIN` vars, which are for the public copy.
+
+**Changing address later.** A passkey only works for the hostname it was made
+on, and what's on a phone belongs to the address that stored it. So keep the
+old route alongside the new one and set `PREVIOUS_ORIGIN` (old) and
+`APP_ORIGIN` (new). The old address then uploads whatever a phone still holds
+and sends it to the new one, where "Bring your account" signs in with the old
+passkey and adds a new one. See `src/server/moved.ts`.
+
+**The public copy** at [rampset.app](https://rampset.app) deploys itself:
+Cloudflare Workers Builds ships every push to `main`.
 
 Sign-in and email routes are rate limited per client IP, and sync/backup per
 account (the `ratelimits` bindings). The journal takes a big backlog in batches

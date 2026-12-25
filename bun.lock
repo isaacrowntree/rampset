@@ -3,7 +3,7 @@
   "configVersion": 0,
   "workspaces": {
     "": {
-      "name": "liftlog",
+      "name": "rampset",
       "dependencies": {
         "@opennextjs/cloudflare": "^1.20.18",
         "@simplewebauthn/browser": "^14.0.0",

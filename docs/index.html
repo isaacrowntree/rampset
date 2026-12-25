@@ -226,7 +226,7 @@
       <a class="opt" href="#features">Features</a>
       <a class="opt" href="#self-host">Self-host</a>
       <a class="opt" href="https://github.com/isaacrowntree/rampset">GitHub</a>
-      <a class="try" href="https://liftlog.zackdesign.biz">Try it</a>
+      <a class="try" href="https://rampset.app">Try it</a>
       <button id="themeBtn" class="tbtn" type="button" aria-label="Switch to light theme">☾</button>
     </div>
   </div>
@@ -239,7 +239,7 @@
       <h1>A barbell log you keep.</h1>
       <p class="lede">Rampset is a free, open-source strength log for 5×5, Madcow, or a routine you write yourself. It lives on your phone, works with no signal, and signs you in with Face ID or a fingerprint.</p>
       <div class="cta">
-        <a class="btn btn-go" href="https://liftlog.zackdesign.biz">Try Rampset free</a>
+        <a class="btn btn-go" href="https://rampset.app">Try Rampset free</a>
         <a class="btn btn-line" href="#self-host">Self-host it</a>
         <a class="textlink" href="https://github.com/isaacrowntree/rampset">Source on GitHub</a>
       </div>
@@ -281,12 +281,12 @@
 <section id="try" aria-labelledby="try-h">
   <div class="wrap">
     <h2 id="try-h">Put it on your home screen</h2>
-    <p class="intro">Rampset is a web app you install from the browser, so there's no app store. The public copy at <a href="https://liftlog.zackdesign.biz">liftlog.zackdesign.biz</a> is open to anyone: create an account with a passkey, then add it to your home screen and it opens full screen like any other app, offline included.</p>
+    <p class="intro">Rampset is a web app you install from the browser, so there's no app store. The public copy at <a href="https://rampset.app">rampset.app</a> is open to anyone: create an account with a passkey, then add it to your home screen and it opens full screen like any other app, offline included.</p>
     <div class="install">
       <div>
         <h3>iPhone or iPad</h3>
         <ol class="steps">
-          <li>Open <a href="https://liftlog.zackdesign.biz">liftlog.zackdesign.biz</a> in Safari.</li>
+          <li>Open <a href="https://rampset.app">rampset.app</a> in Safari.</li>
           <li>Tap <span class="kbd">Share</span>, then <span class="kbd">Add to Home Screen</span>.</li>
           <li>Open Rampset from the new icon and tap <b>Create account</b>.</li>
         </ol>
@@ -294,7 +294,7 @@
       <div>
         <h3>Android</h3>
         <ol class="steps">
-          <li>Open <a href="https://liftlog.zackdesign.biz">liftlog.zackdesign.biz</a> in Chrome.</li>
+          <li>Open <a href="https://rampset.app">rampset.app</a> in Chrome.</li>
           <li>Tap the <span class="kbd">⋮</span> menu, then <span class="kbd">Add to Home screen</span> or <span class="kbd">Install app</span>.</li>
           <li>Open Rampset from the new icon and tap <b>Create account</b>.</li>
         </ol>
@@ -437,7 +437,7 @@
     <div class="host">
       <ol class="steps big">
         <li><b>Clone and install.</b> <span class="dim">Fork <a href="https://github.com/isaacrowntree/rampset">the repo</a>, then <code>bun install</code>. <code>bun run preview</code> runs the real worker locally, with Durable Objects, R2 and email.</span></li>
-        <li><b>Point it at your domain.</b> <span class="dim">In <code>wrangler.jsonc</code>, change the route from <code>liftlog.zackdesign.biz</code> to your own domain. Passkeys are tied to that one origin.</span></li>
+        <li><b>Point it at your domain.</b> <span class="dim">In <code>wrangler.jsonc</code>, change the routes to your own domain and delete <code>APP_ORIGIN</code> and <code>PREVIOUS_ORIGIN</code>. Passkeys are tied to that one origin.</span></li>
         <li><b>Deploy.</b> <span class="dim"><code>bun run deploy</code> builds with OpenNext and ships the worker with its two Durable Objects, <code>AUTH</code> and <code>SYNC_JOURNAL</code>.</span></li>
         <li><b>Cloud backups (optional).</b> <span class="dim">Create the R2 bucket that the <code>BACKUPS</code> binding points at. Leave the binding out and sync still works; Download backup still gives people a full file.</span></li>
         <li><b>Recovery email (optional).</b> <span class="dim">Onboard a domain with <code>bunx wrangler email sending enable &lt;domain&gt;</code> set <code>EMAIL_FROM</code> to an address on it, and set the <code>AUTH_CODE_SECRET</code> secret (<code>openssl rand -base64 32 | bunx wrangler secret put AUTH_CODE_SECRET</code>). Without both, the app doesn't offer email recovery.</span></li>
@@ -493,7 +493,7 @@ bun run deploy</pre>
     <h2 id="close-h">Log your next workout in Rampset</h2>
     <p class="intro">It's free and there's nothing to download from a store. Your history comes with you if you leave.</p>
     <div class="cta">
-      <a class="btn btn-go" href="https://liftlog.zackdesign.biz">Try Rampset free</a>
+      <a class="btn btn-go" href="https://rampset.app">Try Rampset free</a>
       <a class="btn btn-line" href="#self-host">Self-host it</a>
       <a class="textlink" href="https://github.com/isaacrowntree/rampset">Source on GitHub</a>
     </div>
@@ -506,7 +506,7 @@ bun run deploy</pre>
     <div class="frow">
       <img class="logoimg" src="assets/rampset-logo.svg" alt="Rampset" width="104" height="22">
       <nav class="fnav" aria-label="Footer">
-        <a href="https://liftlog.zackdesign.biz">Try Rampset</a>
+        <a href="https://rampset.app">Try Rampset</a>
         <a href="https://github.com/isaacrowntree/rampset">Rampset on GitHub</a>
         <a href="https://github.com/isaacrowntree/rampset/blob/main/LICENSE">MIT License</a>
         <a href="https://isaacrowntree.com/durable-sync/">durable-sync</a>
