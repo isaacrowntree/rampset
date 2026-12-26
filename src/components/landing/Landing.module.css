@@ -40,7 +40,7 @@
 }
 .headline {
   font-size: clamp(60px, 10.3vw, 122px);
-  line-height: 0.9;
+  line-height: 1; /* any tighter and the g in StrongLifts hits the line below */
   letter-spacing: -0.012em;
 }
 .title {
@@ -49,13 +49,54 @@
   letter-spacing: -0.005em;
 }
 
-.hero,
+.hero {
+  padding-top: 20px;
+}
+.lede {
+  max-width: 56ch;
+  margin-top: 22px;
+  color: var(--ink-dim);
+}
+/* The three ways in, as big as plates and in their colors. */
+.picks {
+  display: grid;
+  gap: 10px;
+  margin: 24px 0 14px;
+}
+.picks li:nth-child(1) {
+  --plate: var(--plate-20);
+}
+.picks li:nth-child(2) {
+  --plate: var(--plate-25);
+}
+.picks li:nth-child(3) {
+  --plate: var(--plate-5);
+}
+.picks button {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 14px;
+  width: 100%;
+  min-height: 64px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: var(--plate);
+  color: #000;
+  font-size: calc(15px * var(--type));
+  font-weight: 500;
+  text-align: left;
+}
+.picks span {
+  font-family: var(--font-display), "Arial Narrow", sans-serif;
+  font-size: calc(32px * var(--type));
+  font-weight: 800;
+  line-height: 1;
+}
 .closing {
   display: grid;
   gap: 28px 56px;
-}
-.hero {
-  padding-top: 36px;
 }
 .pitch {
   display: grid;
@@ -67,9 +108,6 @@
 .small {
   font-size: calc(15px * var(--type));
   color: var(--ink-faint);
-}
-.pitch .small {
-  margin-top: -8px;
 }
 
 .go {
@@ -113,6 +151,10 @@
   gap: 18px;
   margin-top: 20px;
   text-align: center;
+}
+.demo {
+  font-size: calc(20px * var(--type));
+  font-weight: 700;
 }
 .load {
   font-size: calc(20px * var(--type));
@@ -227,12 +269,26 @@
 }
 
 @media (min-width: 860px) {
-  .hero,
+  .picks {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .picks button {
+    flex-direction: column;
+    align-items: start;
+    padding: 18px 22px 16px;
+  }
+  .picks span {
+    font-size: calc(40px * var(--type));
+  }
   .closing {
     grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
     align-items: end;
   }
   /* Up between the plates, under the bar, so it's all in the first screen. */
+  .live {
+    margin-top: 12px;
+  }
   .session {
     position: relative;
     margin-top: calc(clamp(108px, 21vw, 250px) * -0.5);

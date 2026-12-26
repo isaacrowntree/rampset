@@ -2,10 +2,12 @@
 import { test, expect } from "./fixtures";
 import { createAccount } from "./steps";
 
+const HEADLINE = "StrongLifts, Madcow, or make your own.";
+
 test("a visitor tries the bar, picks a program and joins", async ({ phone }) => {
   const { page } = await phone();
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Five sets, then a little heavier.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(HEADLINE);
 
   // Finish the session: the bar goes up. Miss a rep: it stays.
   const pending = page.getByRole("button", { name: /^Set pending/ });
@@ -18,10 +20,10 @@ test("a visitor tries the bar, picks a program and joins", async ({ phone }) => 
   await expect(page.getByRole("button", { name: "Load 100 kg" })).toBeVisible();
 
   // The program picked is the one chosen in the form, and Back comes back.
-  await page.getByRole("button", { name: "Start with Madcow 5×5" }).click();
+  await page.getByRole("button", { name: "Madcow 5×5 Add weight every week" }).click();
   await expect(page.getByRole("button", { name: /^Madcow 5×5/ })).toHaveAttribute("aria-pressed", "true");
   await page.goBack();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Five sets, then a little heavier.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(HEADLINE);
 });
 
 test("a lifter's phone opens on their workout, without a glimpse of the landing page", async ({ phone }) => {
@@ -30,7 +32,7 @@ test("a lifter's phone opens on their workout, without a glimpse of the landing 
   await expect(page).toHaveURL(/\/$/);
   await page.addInitScript(() => {
     const seen = () => {
-      const h1 = [...document.querySelectorAll("h1")].find((h) => h.textContent?.startsWith("Five sets"));
+      const h1 = [...document.querySelectorAll("h1")].find((h) => h.textContent?.startsWith("StrongLifts, Madcow"));
       if (h1?.checkVisibility()) (window as unknown as { glimpsed: boolean }).glimpsed = true;
       requestAnimationFrame(seen);
     };
@@ -42,7 +44,14 @@ test("a lifter's phone opens on their workout, without a glimpse of the landing 
 });
 
 test("the page is there without JavaScript, for search engines and link previews", async ({ request }) => {
-  const html = await (await request.get("/")).text();
-  expect(html).toContain("Five sets, then a little heavier.");
+  const res = await request.get("/");
+  expect(res.headers()["link"]).toContain('rel="canonical"');
+  expect(res.headers()["x-robots-tag"]).toBeUndefined();
+  expect((await request.get("/history")).headers()["x-robots-tag"]).toBe("noindex");
+  expect(await (await request.get("/robots.txt")).text()).toContain("/sitemap.xml");
+  expect((await request.get("/sitemap.xml")).headers()["content-type"]).toContain("application/xml");
+  const html = await res.text();
+  expect(html).toContain("application/ld+json");
+  expect(html).toContain(HEADLINE);
   expect(html).toContain('property="og:image"');
 });

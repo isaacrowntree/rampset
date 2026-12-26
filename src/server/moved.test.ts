@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { moveFor, relatedOrigins } from "./moved";
+import { moveFor, movedPage, relatedOrigins } from "./moved";
 
 const env = { APP_ORIGIN: "https://new.example", PREVIOUS_ORIGIN: "https://old.example" };
 
@@ -23,5 +23,23 @@ describe("relatedOrigins", () => {
     expect(await res.json()).toEqual({ origins: ["https://new.example"] });
     expect(relatedOrigins("https://new.example/.well-known/webauthn", env)).toBeNull();
     expect(relatedOrigins("https://old.example/", env)).toBeNull();
+  });
+});
+
+describe("movedPage", () => {
+  const to = (url: string) => movedPage(url, env)?.headers.get("location");
+
+  it("sends every page at the old address to the same one at the new", () => {
+    expect(movedPage("https://old.example/history", env)!.status).toBe(301);
+    expect(to("https://old.example/workout?day=a")).toBe("https://new.example/workout?day=a");
+    expect(to("http://old.example/history")).toBe("https://new.example/history");
+    expect(to("https://old.example/")).toBe("https://new.example/?sign-in");
+  });
+
+  it("leaves what old passkeys and unsent workouts need, and every other address", () => {
+    expect(to("https://old.example/.well-known/webauthn")).toBeUndefined();
+    expect(to("https://old.example/api/sync")).toBeUndefined();
+    expect(to("https://new.example/")).toBeUndefined();
+    expect(movedPage("https://old.example/", {})).toBeNull();
   });
 });

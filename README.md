@@ -119,9 +119,10 @@ Then, once deployed:
 **Changing address later.** A passkey only works for the hostname it was made
 on, and what's on a phone belongs to the address that stored it. So keep the
 old route alongside the new one and set `PREVIOUS_ORIGIN` (old) and
-`APP_ORIGIN` (new). The old address then uploads whatever a phone still holds
-and sends it to the new one, where "Bring your account" signs in with the old
-passkey and adds a new one. See `src/server/moved.ts`.
+`APP_ORIGIN` (new). Every page at the old address then redirects to the new
+one, where "Bring your account" signs in with the old passkey and adds a new
+one. Have everyone open the app online first: workouts that never synced stay
+behind on the phone. See `src/server/moved.ts`.
 
 **The public copy** at [rampset.app](https://rampset.app) deploys itself:
 Cloudflare Workers Builds ships every push to `main`.

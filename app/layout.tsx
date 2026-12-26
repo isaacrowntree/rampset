@@ -7,14 +7,14 @@ import { TEXT_SCALE_SCRIPT } from "@/lib/textScale";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://rampset.app"),
-  title: "Rampset: a free barbell workout log",
+  title: "Rampset: free 5×5 and barbell workout log",
   description:
-    "Log StrongLifts 5×5, Madcow or your own routine. Tap each set, and Rampset works out your next weight and the plates to load. Free, and it works offline.",
+    "A free 5x5 workout app for StrongLifts, Madcow or your own routine. Tap each set and it works out your next weight and the plates to load. Works offline.",
   openGraph: {
     type: "website",
     siteName: "Rampset",
     url: "/",
-    title: "Rampset: a free barbell workout log",
+    title: "Rampset: free 5×5 and barbell workout log",
     description: "Tap each set, and it works out your next weight and the plates to load. Works offline.",
     images: [{ url: "/landing/og.png", width: 1200, height: 630, alt: "Rampset: the next workout, and a 5×5 workout in progress" }],
   },

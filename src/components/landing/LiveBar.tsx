@@ -98,6 +98,7 @@ export function LiveBar() {
         <Sleeve plates={plates} side="right" />
       </div>
       <div className={s.session}>
+        <h2 className={s.demo}>Five sets, then a little heavier.</h2>
         <p className={s.load}>
           Squat <strong>{weightKg} kg</strong>
         </p>
@@ -115,7 +116,7 @@ export function LiveBar() {
         </div>
         <div className={s.outcome} aria-live="polite">
           {!finished ? (
-            <p>Go on, finish the session. Tap a set to log five reps.</p>
+            <p>Try it: tap the last two sets to finish.</p>
           ) : (
             <>
               <p>

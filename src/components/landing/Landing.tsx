@@ -16,27 +16,47 @@ const PROGRAMS = [
   {
     id: "5x5",
     name: "StrongLifts 5×5",
+    pick: "Add weight every session",
     who: "For starting out, or starting again.",
     how: "Two workouts that alternate, three days a week. You squat every session and add weight whenever you get all your reps.",
   },
   {
     id: "madcow",
     name: "Madcow 5×5",
+    pick: "Add weight every week",
     who: "For when adding weight every session stops working.",
     how: "A heavy, a light and an intensity day. Sets ramp up to one top set, and Friday's decides next week's weights.",
   },
   {
     id: "routine",
-    name: "Your own routine",
+    name: "Make your own",
+    pick: "Any days, any exercises",
     who: "For a split you already like.",
     how: "Build the days and exercises yourself. Each set starts from what you did last time.",
   },
 ] as const;
 
+/** The same facts for search engines, as schema.org data. */
+const ABOUT = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: "Rampset",
+  url: "https://rampset.app/",
+  description:
+    "A free workout log for barbell training: 5x5, Madcow or your own routine, with the next weight and the plates to load worked out.",
+  applicationCategory: "HealthApplication",
+  operatingSystem: "iOS, Android, any modern browser",
+  image: "https://rampset.app/landing/og.png",
+  screenshot: "https://rampset.app/landing/workout.png",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  sameAs: ["https://github.com/isaacrowntree/rampset"],
+});
+
 export function Landing() {
   const join = () => openEntry({ kind: "join" });
   return (
     <div className={`${s.screen} ${display.variable}`}>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ABOUT }} />
     <div className={s.page}>
       <header className={s.top}>
         <p className={s.brand}>
@@ -53,17 +73,21 @@ export function Landing() {
 
       <main>
         <div className={s.hero}>
-          <h1 className={s.headline}>Five sets, then a little heavier.</h1>
-          <div className={s.pitch}>
-            <p>
-              Rampset is a free log for barbell training. Tap each set as you finish it, and it works
-              out your next weight and the plates to load.
-            </p>
-            <button className={s.go} onClick={join}>
-              Create account
-            </button>
-            <p className={s.small}>No password, no ads, no subscription.</p>
-          </div>
+          <h1 className={s.headline}>StrongLifts, Madcow, or make your own.</h1>
+          <p className={s.lede}>
+            Rampset is a free workout log for barbell training. It works out your next weight and the
+            plates to load. Pick a program to start.
+          </p>
+          <ul className={s.picks}>
+            {PROGRAMS.map((p) => (
+              <li key={p.id}>
+                <button onClick={() => openEntry({ kind: "join", program: p.id })}>
+                  <span>{p.name}</span> {p.pick}
+                </button>
+              </li>
+            ))}
+          </ul>
+          <p className={s.small}>No password, no ads, no subscription.</p>
         </div>
 
         <LiveBar />
@@ -96,7 +120,7 @@ export function Landing() {
         </section>
 
         <section>
-          <h2 className={s.title}>Pick a program and start today</h2>
+          <h2 className={s.title}>Which one is for you?</h2>
           <ul className={s.programs}>
             {PROGRAMS.map((p) => (
               <li key={p.id}>
