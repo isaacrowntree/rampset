@@ -38,9 +38,22 @@ type Step =
   | { kind: "add-email"; account: Account }
   | { kind: "add-passkey"; account: Account };
 
-export function Onboarding() {
+export function Onboarding({
+  join = false,
+  program,
+  onLeave,
+}: {
+  /** Start at creating an account: they chose to on the landing page. */
+  join?: boolean;
+  /** The program they picked there. */
+  program?: string;
+  /** Back to the landing page, where there is one. */
+  onLeave?: () => void;
+} = {}) {
   const { adopt } = useUser();
-  const [step, setStep] = useState<Step>({ kind: "welcome" });
+  // Without passkeys there's nothing to create; Welcome says what to do.
+  const joining = join && passkeysSupported();
+  const [step, setStep] = useState<Step>({ kind: joining ? "create" : "welcome" });
   const [config, setConfig] = useState<AuthConfig>(FALLBACK_CONFIG);
   // Kept as a promise too: a decision taken after the passkey step must wait
   // for the real answer, not read the fallback (see onCreated).
@@ -60,6 +73,7 @@ export function Onboarding() {
           onMoved={(account) => setStep({ kind: "add-passkey", account })}
           onCreate={() => setStep({ kind: "create" })}
           onRecover={() => setStep({ kind: "recover" })}
+          onBack={onLeave}
           onSignedIn={adopt}
         />
       );
@@ -67,8 +81,9 @@ export function Onboarding() {
       return (
         <Create
           local={!config.accounts}
+          program={STARTER_PROGRAMS.find((id) => id === program)}
           turnstileSiteKey={config.turnstileSiteKey}
-          onBack={() => setStep({ kind: "welcome" })}
+          onBack={joining && onLeave ? onLeave : () => setStep({ kind: "welcome" })}
           onCreated={async (account) =>
             (await loaded).email ? setStep({ kind: "add-email", account }) : void adopt(account)
           }
@@ -121,21 +136,27 @@ function Screen({ title, onBack, children }: { title: string; onBack?: () => voi
   useEffect(() => heading.current?.focus(), []);
   return (
     <Frame>
-      <div className="flex h-11 items-center">
-        {onBack && (
-          <button onClick={onBack} className="-ml-2 flex h-11 min-w-[44px] items-center gap-1 px-2 text-[17px] text-accent">
-            <span className="rotate-180">
-              <Chevron />
-            </span>
-            Back
-          </button>
-        )}
-      </div>
+      <BackBar onBack={onBack} />
       <h1 ref={heading} tabIndex={-1} className="large-title mb-3 mt-2 outline-none">
         {title}
       </h1>
       {children}
     </Frame>
+  );
+}
+
+function BackBar({ onBack }: { onBack?: () => void }) {
+  return (
+    <div className="flex h-11 items-center">
+      {onBack && (
+        <button onClick={onBack} className="-ml-2 flex h-11 min-w-[44px] items-center gap-1 px-2 text-[17px] text-accent">
+          <span className="rotate-180">
+            <Chevron />
+          </span>
+          Back
+        </button>
+      )}
+    </div>
   );
 }
 
@@ -146,6 +167,7 @@ function Welcome({
   onMoved,
   onCreate,
   onRecover,
+  onBack,
   onSignedIn,
 }: {
   accounts: boolean;
@@ -155,6 +177,7 @@ function Welcome({
   onMoved: (account: Account) => void;
   onCreate: () => void;
   onRecover: () => void;
+  onBack?: () => void;
   onSignedIn: (account: Account) => Promise<void>;
 }) {
   const [busy, setBusy] = useState(false);
@@ -179,6 +202,7 @@ function Welcome({
 
   return (
     <Frame>
+      <BackBar onBack={onBack} />
       <div className="flex flex-1 flex-col justify-center">
         <h1 className="large-title">
           Rampset<span className="text-accent">.</span>
@@ -251,18 +275,20 @@ function Welcome({
 
 function Create({
   local,
+  program = "5x5",
   turnstileSiteKey,
   onBack,
   onCreated,
 }: {
   /** No server accounts: make a device-only one, no passkey. */
   local: boolean;
+  program?: (typeof STARTER_PROGRAMS)[number];
   turnstileSiteKey: string | null;
   onBack: () => void;
   onCreated: (account: Account) => void;
 }) {
   const [name, setName] = useState("");
-  const [templateId, setTemplateId] = useState<(typeof STARTER_PROGRAMS)[number]>("5x5");
+  const [templateId, setTemplateId] = useState<(typeof STARTER_PROGRAMS)[number]>(program);
   const [token, setToken] = useState<string | null>(null);
   // A Turnstile token is single use: every attempt needs a fresh widget.
   const [attempt, setAttempt] = useState(0);

@@ -1,0 +1,252 @@
+/* The gym floor at night: black, chalk-white condensed type, and the only
+ * color is on the bar. */
+
+.screen {
+  overflow-x: clip; /* the bar is as wide as the window, scrollbar included */
+}
+.page {
+  --edge: max(20px, env(safe-area-inset-left), env(safe-area-inset-right));
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: max(env(safe-area-inset-top), 12px) var(--edge) max(env(safe-area-inset-bottom), 32px);
+  color: var(--ink);
+  font-size: calc(17px * var(--type));
+  line-height: 1.5;
+  /* A document, unlike the app: its words can be selected. */
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 52px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: calc(19px * var(--type));
+  font-weight: 700;
+}
+
+.headline,
+.title,
+.programs h3 {
+  font-family: var(--font-display), "Arial Narrow", sans-serif;
+  font-weight: 800;
+  text-wrap: balance;
+}
+.headline {
+  font-size: clamp(60px, 10.3vw, 122px);
+  line-height: 0.9;
+  letter-spacing: -0.012em;
+}
+.title {
+  font-size: clamp(38px, 5.4vw, 62px);
+  line-height: 0.96;
+  letter-spacing: -0.005em;
+}
+
+.hero,
+.closing {
+  display: grid;
+  gap: 28px 56px;
+}
+.hero {
+  padding-top: 36px;
+}
+.pitch {
+  display: grid;
+  justify-items: start;
+  gap: 20px;
+  max-width: 40ch;
+  color: var(--ink-dim);
+}
+.small {
+  font-size: calc(15px * var(--type));
+  color: var(--ink-faint);
+}
+.pitch .small {
+  margin-top: -8px;
+}
+
+.go {
+  min-height: 54px;
+  padding: 0 32px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: calc(18px * var(--type));
+  font-weight: 600;
+}
+.quiet {
+  min-height: 44px;
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+/* ——— the bar, wall to wall ——— */
+.live {
+  margin-top: 44px;
+}
+.barbell {
+  display: flex;
+  align-items: center;
+  /* Out past the text column, to the edges of the screen. */
+  margin-inline: calc(50% - 50vw);
+}
+.sleeve {
+  flex: none;
+  width: clamp(108px, 21vw, 250px);
+  height: auto;
+}
+.shaft {
+  flex: 1;
+  height: clamp(6px, 1vw, 12px);
+  background: linear-gradient(#d1d1d6, #8e8e93 45%, #48484a);
+}
+.session {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  margin-top: 20px;
+  text-align: center;
+}
+.load {
+  font-size: calc(20px * var(--type));
+  color: var(--ink-dim);
+}
+.load strong {
+  color: var(--ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.sets {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 64px));
+  gap: 12px;
+}
+/* Holds its height, so finishing doesn't shove the page. */
+.outcome {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 10px;
+  min-height: 92px;
+  color: var(--ink-dim);
+  text-wrap: balance;
+}
+.nextSession {
+  min-height: 46px;
+  padding: 0 22px;
+  border-radius: 999px;
+  background: var(--control);
+  color: var(--control-ink);
+  font-weight: 600;
+}
+
+/* ——— the rest, quiet ——— */
+.page main > section:not(.live) {
+  margin-top: clamp(88px, 12vw, 152px);
+}
+.split {
+  display: grid;
+  gap: 48px;
+  align-items: center;
+}
+.shot {
+  justify-self: center;
+  width: min(290px, 74vw);
+  height: auto;
+  border-radius: 38px;
+  box-shadow: 0 0 0 1px var(--surface-3);
+}
+.facts {
+  display: grid;
+  gap: 22px;
+  margin-top: 30px;
+  max-width: 46ch;
+}
+.facts dt {
+  font-weight: 600;
+}
+.facts dd {
+  color: var(--ink-dim);
+}
+
+.programs {
+  margin: 30px 0 20px;
+}
+.programs li {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  padding: 24px 0 18px;
+  border-top: 1px solid var(--line);
+}
+.programs li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.programs h3 {
+  font-size: calc(32px * var(--type));
+  line-height: 1;
+}
+.programs p {
+  max-width: 58ch;
+  color: var(--ink-dim);
+}
+.programs strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.foot {
+  margin-top: clamp(88px, 12vw, 152px);
+  font-size: calc(15px * var(--type));
+  color: var(--ink-faint);
+}
+.foot ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 28px;
+  margin-bottom: 12px;
+}
+.foot a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink-dim);
+}
+.foot a:hover {
+  color: var(--ink);
+}
+.foot p {
+  max-width: 62ch;
+}
+
+@media (min-width: 860px) {
+  .hero,
+  .closing {
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    align-items: end;
+  }
+  /* Up between the plates, under the bar, so it's all in the first screen. */
+  .session {
+    position: relative;
+    margin-top: calc(clamp(108px, 21vw, 250px) * -0.5);
+  }
+  .split {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  }
+  .flip {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  }
+  .programs li {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr) auto;
+    gap: 32px;
+    align-items: baseline;
+    padding: 26px 0;
+  }
+}

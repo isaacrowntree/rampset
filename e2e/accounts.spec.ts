@@ -16,7 +16,7 @@ test("a lifter who loses their phone gets back in by email, and the lost phone i
 
   // A new phone with no passkey on it.
   const fresh = await phone();
-  await fresh.page.goto("/");
+  await fresh.page.goto("/?sign-in");
   await fresh.page.getByRole("button", { name: /Recover by email/ }).click();
   const since = Date.now();
   await fresh.page.getByRole("textbox", { name: "Email" }).fill(email);
@@ -45,7 +45,7 @@ test("a recovery code can't be guessed past five tries", async ({ phone }) => {
   const p = await phone();
   await createAccount(p.page, "Isaac", "StrongLifts 5×5", email);
   const stranger = await phone();
-  await stranger.page.goto("/");
+  await stranger.page.goto("/?sign-in");
   await stranger.page.getByRole("button", { name: /Recover by email/ }).click();
   const since = Date.now();
   await stranger.page.getByRole("textbox", { name: "Email" }).fill(email);
@@ -68,7 +68,7 @@ test("a recovery code can't be guessed past five tries", async ({ phone }) => {
 // requests a minute.
 test("too many recovery attempts are slowed down, and the app says so", async ({ phone }) => {
   const p = await phone();
-  await p.page.goto("/");
+  await p.page.goto("/?sign-in");
   await p.page.getByRole("button", { name: /Recover by email/ }).click();
   const email = inbox("flood");
   for (let i = 0; i < 12; i++) {
@@ -93,9 +93,9 @@ test("deleting an account removes it everywhere — its passkey no longer signs 
   await openSettings(p.page);
   await p.page.getByRole("button", { name: "Delete account" }).click();
   await p.page.getByRole("alertdialog").getByRole("button", { name: "Delete account" }).click();
-  await expect(p.page.getByRole("button", { name: "Create account" })).toBeVisible();
+  await expect(p.page.getByRole("button", { name: "Create account" }).first()).toBeVisible();
 
-  await other.page.goto("/");
+  await other.page.goto("/?sign-in");
   await other.page.getByRole("button", { name: "Sign in with passkey" }).click();
   await expect(errorMessage(other.page)).toHaveText(/No account uses this passkey/);
 });

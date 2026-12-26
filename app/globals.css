@@ -185,6 +185,13 @@ input {
   --control-ink: var(--accent-text);
 }
 
+/* "/" before the app has booted: the skeleton for a device with an account,
+ * the landing page for one without (ENTRY_SCRIPT in src/lib/entry.ts). */
+:root:not([data-boot="app"]) .boot-app,
+:root[data-boot="app"] .boot-landing {
+  display: none;
+}
+
 html {
   background: var(--oled);
   /* Kill pull-to-refresh + rubber-band glow at the viewport (body no longer

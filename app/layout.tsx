@@ -2,11 +2,23 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { AppShell } from "@/components/AppShell";
 import { ServiceWorkerRegistrar } from "@/components/ServiceWorkerRegistrar";
+import { ENTRY_SCRIPT } from "@/lib/entry";
 import { TEXT_SCALE_SCRIPT } from "@/lib/textScale";
 
 export const metadata: Metadata = {
-  title: "Rampset",
-  description: "Offline-first barbell strength log — guided programs, plate math, PR tracking.",
+  metadataBase: new URL("https://rampset.app"),
+  title: "Rampset: a free barbell workout log",
+  description:
+    "Log StrongLifts 5×5, Madcow or your own routine. Tap each set, and Rampset works out your next weight and the plates to load. Free, and it works offline.",
+  openGraph: {
+    type: "website",
+    siteName: "Rampset",
+    url: "/",
+    title: "Rampset: a free barbell workout log",
+    description: "Tap each set, and it works out your next weight and the plates to load. Works offline.",
+    images: [{ url: "/landing/og.png", width: 1200, height: 630, alt: "Rampset: the next workout, and a 5×5 workout in progress" }],
+  },
+  twitter: { card: "summary_large_image" },
   icons: {
     icon: [
       { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
@@ -66,6 +78,7 @@ export default function RootLayout({
         />
         {/* Same reason: the phone's text size, in the first frame. */}
         <script dangerouslySetInnerHTML={{ __html: TEXT_SCALE_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: ENTRY_SCRIPT }} />
       </head>
       <body
         className="antialiased"

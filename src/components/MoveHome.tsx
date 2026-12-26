@@ -19,7 +19,10 @@ export function MoveHome() {
         const { movedTo } = await authConfig();
         if (!movedTo) return;
         const { readyToMove } = await import("@/lib/moveHome");
-        if (await readyToMove(user, session === "signed-in")) window.location.replace(movedTo);
+        if (await readyToMove(user, session === "signed-in")) {
+          // Someone with an account here is coming to sign in, not to be sold it.
+          window.location.replace(user ? `${movedTo}/?sign-in` : movedTo);
+        }
       } catch {
         // Offline: the old app still works; the next launch tries again.
       } finally {

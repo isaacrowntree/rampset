@@ -55,7 +55,7 @@ test("a tab left open across a sign-out starts over, and the server refuses a st
   await expect(stale.getByRole("navigation")).toBeVisible();
 
   await signOut(p.page);
-  await expect(stale.getByRole("button", { name: "Create account" })).toBeVisible();
+  await expect(stale.getByRole("button", { name: "Create account" }).first()).toBeVisible();
 
   await createAccount(p.page, "Sam");
   const res = await p.page.request.post("/api/sync", {

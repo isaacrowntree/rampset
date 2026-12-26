@@ -18,6 +18,7 @@ import { db } from "@/db/db";
 import { adoptAccount, localUser, userFromAccount, wipeDevice, type Account } from "@/db/account";
 import { currentAccount, updateProfile } from "@/lib/auth";
 import { setSessionAccount } from "@/lib/identityGate";
+import { clearEntry, HAS_ACCOUNT_KEY } from "@/lib/entry";
 import type { User } from "@/lib/types";
 
 /** signed-in: the server confirmed this device's account. signed-out: it
@@ -128,9 +129,11 @@ export function UserProvider({ children }: { children: ReactNode }) {
     // the next launch (no dark→light flash for the light-skin user).
     try {
       localStorage.setItem("liftlog.theme", theme);
+      if (user) localStorage.setItem(HAS_ACCOUNT_KEY, "1");
     } catch {
       // private mode — a one-frame flash on next launch is acceptable
     }
+    if (user) clearEntry();
   }, [user]);
 
   const adopt = async (account: Account) => {

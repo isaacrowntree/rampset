@@ -9,7 +9,7 @@ export async function createAccount(
   recoveryEmail?: string,
 ) {
   await page.goto("/");
-  await page.getByRole("button", { name: "Create account" }).click();
+  await page.getByRole("button", { name: "Create account" }).first().click();
   await page.getByRole("textbox", { name: "Your name" }).fill(name);
   await page.getByRole("button", { name: new RegExp(`^${program}`) }).click();
   await page.getByRole("button", { name: "Create with passkey" }).click();
@@ -28,6 +28,7 @@ export async function createAccount(
 
 export async function signInWithPasskey(page: Page) {
   await page.goto("/");
+  await page.getByRole("button", { name: "Sign in" }).click();
   await page.getByRole("button", { name: "Sign in with passkey" }).click();
   await expect(page.getByRole("navigation")).toBeVisible();
 }
@@ -66,7 +67,7 @@ export async function signOut(page: Page) {
   await openSettings(page);
   await page.getByRole("button", { name: "Sign out" }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Sign out" }).click();
-  await expect(page.getByRole("button", { name: "Create account" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Create account" }).first()).toBeVisible();
 }
 
 /** The app's own error message. (Next's route announcer is also an alert.) */
