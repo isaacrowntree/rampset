@@ -56,3 +56,27 @@ test("a guided program can be switched later without losing history", async ({ p
   await p.page.getByRole("navigation").getByRole("link", { name: "Home" }).click();
   await expect(p.page.getByRole("heading", { name: "Workout A" })).toBeVisible();
 });
+
+test("trying a custom routine and coming back keeps the program's weights", async ({ phone }) => {
+  const p = await phone();
+  await createAccount(p.page, "Isaac", "StrongLifts 5×5");
+  const tab = (name: string) => p.page.getByRole("navigation").getByRole("link", { name }).click();
+  const switchTo = async (name: RegExp) => {
+    await tab("Settings");
+    await p.page.getByRole("button", { name }).click();
+    await p.page.getByRole("alertdialog").getByRole("button", { name: "Switch program" }).click();
+    await expect(p.page.getByText(/^Switched to/)).toBeVisible();
+  };
+  const weight = p.page.getByRole("spinbutton", { name: /Bench press starting weight/ });
+  await tab("Program");
+  await p.page.getByRole("button", { name: "Edit Bench press" }).first().click();
+  await weight.fill("47.5");
+  await weight.blur();
+  await p.page.getByRole("button", { name: "Done" }).click();
+
+  await switchTo(/^Custom routine/);
+  await switchTo(/^StrongLifts 5×5 The original/);
+  await tab("Program");
+  await p.page.getByRole("button", { name: "Edit Bench press" }).first().click();
+  await expect(weight).toHaveValue("47.5");
+});

@@ -596,7 +596,7 @@ export default function SettingsPage() {
       {pendingSwitch && (
         <ConfirmSheet
           title={`Switch to ${getTemplate(pendingSwitch)?.name ?? "this program"}?`}
-          body="Your workouts, sets and exercises are kept — history and working weights carry across. This only changes your program layout going forward."
+          body="Your workouts, sets and exercises are kept — history and working weights carry across. Your current program is saved as it is, so you can switch back."
           confirmLabel="Switch program"
           tone="positive"
           onCancel={() => setPendingSwitch(null)}

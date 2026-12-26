@@ -39,6 +39,16 @@ export interface Program {
   /** Written-5×5 purity: a success advances EVERY slot of that exercise
    * across days (one squat chain). Off by default — per-slot chains. */
   linkedProgression?: boolean;
+  /** The programs switched away from, by template id, oldest first: switching
+   * back brings one back as it was. Kept on the active program's row so
+   * backups carry them. */
+  saved?: Record<string, SavedProgram>;
+}
+
+export interface SavedProgram {
+  program: Omit<Program, "saved">;
+  days: ProgramDay[];
+  exercises: ProgramExercise[];
 }
 
 export interface ProgramDay {

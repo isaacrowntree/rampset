@@ -5,6 +5,7 @@
  * this is the real backup. */
 
 import { db } from "./db";
+import type { Program, SavedProgram } from "@/lib/types";
 
 export interface BackupFile {
   format: "liftlog-backup";
@@ -147,10 +148,27 @@ function checkRows(data: BackupFile, userId: string): BackupFile {
   const workouts = ids(data.workouts);
   return {
     ...data,
+    programs: (data.programs as Program[]).map((p) => (p.saved ? { ...p, saved: checkSaved(p.saved, userId) } : p)),
     programDays,
     programExercises: (data.programExercises as Ref[]).filter((pe) => days.has(pe.programDayId ?? "")),
     sets: (data.sets as Ref[]).filter((s) => workouts.has(s.workoutId ?? "")),
   };
+}
+
+/** The same rules for the programs a lifter switched away from: they become
+ * rows when they switch back. */
+function checkSaved(saved: Record<string, SavedProgram>, userId: string): Record<string, SavedProgram> {
+  return Object.fromEntries(
+    Object.entries(saved).map(([key, s]) => {
+      if (!s?.program || !Array.isArray(s.days) || !Array.isArray(s.exercises)) {
+        throw new Error("This backup file is damaged");
+      }
+      if (s.program.userId !== userId) throw new Error("This backup file has another account's data in it");
+      const days = s.days.filter((d) => d.programId === s.program.id);
+      const ids = new Set(days.map((d) => d.id));
+      return [key, { program: s.program, days, exercises: s.exercises.filter((pe) => ids.has(pe.programDayId)) }];
+    }),
+  );
 }
 
 /** Fields that hold a row id or point at one. */
@@ -173,7 +191,7 @@ export function moveBackup(data: BackupFile, toUserId: string): BackupFile {
   const move = (v: unknown) =>
     typeof v !== "string" ? v : v === from ? toUserId : v.replace(segment, `-${toUserId}`);
 
-  const rows = (list: unknown[]) =>
+  const rows = (list: unknown[]): Record<string, unknown>[] =>
     list.map((row) => {
       const r = { ...(row as Record<string, unknown>) };
       for (const f of ID_FIELDS) if (f in r) r[f] = move(r[f]);
@@ -181,6 +199,14 @@ export function moveBackup(data: BackupFile, toUserId: string): BackupFile {
       if (r.prescribedSets && typeof r.prescribedSets === "object") {
         r.prescribedSets = Object.fromEntries(
           Object.entries(r.prescribedSets as Record<string, number>).map(([k, n]) => [move(k), n]),
+        );
+      }
+      if (r.saved && typeof r.saved === "object") {
+        r.saved = Object.fromEntries(
+          Object.entries(r.saved as Record<string, SavedProgram>).map(([k, s]) => [
+            k,
+            { program: rows([s.program])[0], days: rows(s.days), exercises: rows(s.exercises) },
+          ]),
         );
       }
       return r;

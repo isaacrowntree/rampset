@@ -45,7 +45,7 @@ export async function adoptAccount(account: Account): Promise<User> {
   const user = userFromAccount(account);
   await db.transaction(
     "rw",
-    [db.users, db.exercises, db.programs, db.programDays, db.programExercises],
+    [db.users, db.exercises, db.programs, db.programDays, db.programExercises, db.sets],
     async () => {
       const existing = await db.users.get(user.id);
       await db.users.put(user);

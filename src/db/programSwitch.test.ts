@@ -5,6 +5,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import "fake-indexeddb/auto";
 import { db } from "./db";
+import { exportBackup, restoreBackup } from "./backup";
 import { seedIfEmpty } from "@/test/seed";
 import { startWorkout, logSet, finishWorkout, buildSessionPlan } from "./session";
 import {
@@ -107,6 +108,75 @@ describe("switchProgram — history & identity preservation", () => {
     expect(await db.sets.where({ userId: USER }).count()).toBe(sets);
     const program = await db.programs.where({ userId: USER }).first();
     expect(program?.templateId).toBe("5x5");
+  });
+
+  // A routine starts empty, so nothing in it could carry the weights back.
+  it("brings a program back whole after a custom routine", async () => {
+    const [a, b] = await programDays(USER);
+    const squatId = exerciseId(USER, "Squat");
+    const pes = async (dayId: string) => db.programExercises.where({ programDayId: dayId }).sortBy("position");
+    for (const [day, kg] of [[a, 70], [b, 72.5]] as const) {
+      const squat = (await pes(day.id)).find((p) => p.exerciseId === squatId)!;
+      await db.programExercises.update(squat.id, { workingWeightKg: kg });
+    }
+    await db.exercises.add({ id: "mine", userId: USER, name: "Dips", kind: "weighted", restSeconds: 90 });
+    await db.programExercises.add({ id: "pe-mine", programDayId: a.id, exerciseId: "mine", position: 9, sets: 3, targetReps: 10, workingWeightKg: 7.5 });
+    await db.programs.update(a.programId, { linkedProgression: true, templateId: undefined });
+    const before = [await pes(a.id), await pes(b.id)];
+
+    await switchProgram(USER, "routine");
+    const [day] = await programDays(USER);
+    await db.programExercises.add({ id: "pe-hip", programDayId: day.id, exerciseId: "mine", position: 0, sets: 4, targetReps: 8, workingWeightKg: 0 });
+    await switchProgram(USER, "5x5");
+
+    expect([await pes(a.id), await pes(b.id)]).toEqual(before);
+    expect((await db.programs.where({ userId: USER }).first())?.linkedProgression).toBe(true);
+    // And the routine built by hand is there to go back to.
+    await switchProgram(USER, "routine");
+    expect((await pes(day.id)).map((p) => p.id)).toEqual(["pe-hip"]);
+  });
+
+  it("remembers weights through a routine into a program that's new", async () => {
+    const [a] = await programDays(USER);
+    const squatId = exerciseId(USER, "Squat");
+    for (const p of await db.programExercises.where({ exerciseId: squatId }).toArray()) {
+      if (p.programDayId.includes(USER)) await db.programExercises.update(p.id, { workingWeightKg: 90 });
+    }
+    expect(a).toBeDefined();
+    await switchProgram(USER, "routine");
+    await switchProgram(USER, "lite");
+    expect((await captureWorkingWeights(USER)).get(squatId)).toBe(90);
+  });
+
+  it("switching back takes the weights reached since", async () => {
+    const squatId = exerciseId(USER, "Squat");
+    await switchProgram(USER, "lite");
+    const [day] = await programDays(USER);
+    const squat = (await db.programExercises.where({ programDayId: day.id }).toArray()).find((p) => p.exerciseId === squatId)!;
+    await db.programExercises.update(squat.id, { workingWeightKg: 95 });
+    await switchProgram(USER, "5x5");
+    expect((await captureWorkingWeights(USER)).get(squatId)).toBe(95);
+  });
+
+  // Exercises from before templates have random ids.
+  it("finds a lift by name, whatever its id", async () => {
+    const old = exerciseId(USER, "Squat");
+    const row = (await db.exercises.get(old))!;
+    await db.exercises.delete(old);
+    await db.exercises.add({ ...row, id: "0legacy" });
+    await db.programExercises.where({ exerciseId: old }).modify({ exerciseId: "0legacy", workingWeightKg: 70 });
+    await switchProgram(USER, "lite");
+    expect((await captureWorkingWeights(USER)).get("0legacy")).toBe(70);
+    expect(await db.exercises.get(old)).toBeUndefined();
+  });
+
+  it("a backup moved to another account takes the saved programs along", async () => {
+    await switchProgram(USER, "routine");
+    await restoreBackup("u_new", await exportBackup(USER));
+    await switchProgram("u_new", "5x5");
+    const days = await programDays("u_new");
+    expect(days.map((d) => d.id)).toEqual(["day-5x5-a-u_new", "day-5x5-b-u_new"]);
+    expect(await db.programExercises.where({ programDayId: days[0].id }).count()).toBeGreaterThan(0);
   });
 
   it("leaves exactly one program (old structure replaced, not duplicated)", async () => {
