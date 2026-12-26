@@ -565,7 +565,7 @@ async function advanceMadcowTops(
  * Scoping to the day matters: squat on day A and day B are separate
  * progressions, and mixing them would reset fail streaks every session.
  * Each session's weight is its top work-set weight. */
-async function sessionHistory(
+export async function sessionHistory(
   pe: ProgramExercise,
   programDayIds: string[],
 ): Promise<{ weightKg: number; success: boolean }[]> {

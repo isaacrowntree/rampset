@@ -51,7 +51,7 @@ export async function captureWorkingWeights(
 /** The user's exercise for each name. By name, not by the id a template would
  * give it: exercises from before templates, and ones the lifter added, have
  * random ids. Of two with one name, the one that's been trained wins. */
-async function exercisesByName(userId: string): Promise<Map<string, string>> {
+export async function exercisesByName(userId: string): Promise<Map<string, string>> {
   const byName = new Map<string, { id: string; sets: number }>();
   for (const e of await db.exercises.where({ userId }).toArray()) {
     const sets = await db.sets.where({ exerciseId: e.id }).count();
@@ -63,7 +63,7 @@ async function exercisesByName(userId: string): Promise<Map<string, string>> {
 
 /** Which template a program came from. Ones from before templates only say so
  * in their id. */
-function templateOf(program: Program): string {
+export function templateOf(program: Program): string {
   const [, fromId] = program.id.match(/^program-(.+)$/) ?? [];
   return program.templateId ?? fromId?.replace(`-${program.userId}`, "") ?? program.id;
 }

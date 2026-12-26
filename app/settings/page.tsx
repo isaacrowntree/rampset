@@ -12,7 +12,9 @@ import { backupToCloud, restoreFromCloud } from "@/lib/cloudBackup";
 import { ConfirmSheet } from "@/components/ConfirmSheet";
 import { Chevron } from "@/components/Chevron";
 import { PROGRAM_TEMPLATES, getTemplate } from "@/lib/programTemplates";
-import { switchProgram } from "@/db/programSwitch";
+import { switchProgram, templateOf } from "@/db/programSwitch";
+import { backToLastWorkout, changesSinceLastWorkout, type LiftChange } from "@/db/lastTrained";
+import { fmtWeight } from "@/lib/weightDisplay";
 import { scheduleBackup } from "@/lib/backupAfterEdit";
 import { SyncStatusRow } from "@/components/SyncStatusRow";
 import { SegmentedControl } from "@/components/SegmentedControl";
@@ -54,6 +56,9 @@ export default function SettingsPage() {
   >(null);
   const [pendingSwitch, setPendingSwitch] = useState<string | null>(null);
   const [switching, setSwitching] = useState(false);
+  /** The program just switched away from, while its notice is up. */
+  const [undoTo, setUndoTo] = useState<string | null>(null);
+  const [goingBack, setGoingBack] = useState(false);
 
   const counts = useLiveQuery(async () => {
     if (!user) return null;
@@ -76,6 +81,12 @@ export default function SettingsPage() {
     [user?.id],
   );
 
+  const changes = useLiveQuery(
+    async () => (user ? changesSinceLastWorkout(user.id) : []),
+    [user?.id],
+    [] as LiftChange[],
+  );
+
   useEffect(() => {
     authConfig().then((c) => setEmailOffered(c.email), () => {});
   }, []);
@@ -96,6 +107,23 @@ export default function SettingsPage() {
 
   const fail = (prefix: string) => (e: unknown) =>
     showError(`${prefix}: ${e instanceof Error ? e.message : String(e)}`);
+
+  /** `from`: where Undo goes. */
+  const switchTo = (id: string, from: string | null) => {
+    setSwitching(true);
+    setUndoTo(null);
+    setError(null);
+    void switchProgram(user.id, id)
+      .then(() => {
+        scheduleBackup(user.id);
+        // A new device builds this program before restoring.
+        void updateProfile({ profile: { templateId: id } }).catch(() => {});
+        setNotice(`Switched to ${getTemplate(id)?.name ?? "the new program"}.`);
+        setUndoTo(from);
+      })
+      .catch(fail("Switch failed"))
+      .finally(() => setSwitching(false));
+  };
 
   const signBackIn = async () => {
     if (signingIn) return;
@@ -377,8 +405,22 @@ export default function SettingsPage() {
 
       <h2 className="eyebrow mb-2 px-4">Program</h2>
       <div className="mb-5 glass">
+        {changes.length > 0 && (
+          <button
+            onClick={() => setGoingBack(true)}
+            className="flex w-full items-center gap-3 border-b border-line px-4 py-3.5 text-left"
+          >
+            <span className="min-w-0 flex-1">
+              <span className="block text-[15px] font-medium text-accent">Go back to my last workout</span>
+              <span className="block text-[12.5px] leading-snug text-ink-faint">
+                {changes.map((c) => (c.toKg === undefined ? c.name : `${c.name} ${fmtWeight(c.toKg)}`)).join(", ")}
+              </span>
+            </span>
+            <span className="mono flex-none text-ink-faint">›</span>
+          </button>
+        )}
         {PROGRAM_TEMPLATES.map((t) => {
-          const active = program?.templateId === t.id;
+          const active = !!program && templateOf(program) === t.id;
           return (
             <button
               key={t.id}
@@ -564,6 +606,15 @@ export default function SettingsPage() {
         {notice && (
           <div className="mt-3 glass p-4 ring-1 ring-plate-10/40 text-[13.5px] leading-relaxed">
             {notice}
+            {undoTo && notice.startsWith("Switched to") && (
+              <button
+                onClick={() => switchTo(undoTo, null)}
+                disabled={switching}
+                className="ml-2 font-semibold text-accent"
+              >
+                Undo
+              </button>
+            )}
           </div>
         )}
       </div>
@@ -601,19 +652,30 @@ export default function SettingsPage() {
           tone="positive"
           onCancel={() => setPendingSwitch(null)}
           onConfirm={() => {
-            const id = pendingSwitch;
+            const from = program && templateOf(program);
             setPendingSwitch(null);
-            setSwitching(true);
+            switchTo(pendingSwitch, from ?? null);
+          }}
+        />
+      )}
+
+      {goingBack && (
+        <ConfirmSheet
+          title="Go back to your last workout?"
+          body={`${changes.map(describeChange).join(", ")}. Your workouts aren't touched.`}
+          confirmLabel="Go back"
+          tone="positive"
+          onCancel={() => setGoingBack(false)}
+          onConfirm={() => {
+            setGoingBack(false);
+            setUndoTo(null);
             setError(null);
-            void switchProgram(user.id, id)
+            void backToLastWorkout(user.id)
               .then(() => {
                 scheduleBackup(user.id);
-                // A new device builds this program before restoring.
-                void updateProfile({ profile: { templateId: id } }).catch(() => {});
-                setNotice(`Switched to ${getTemplate(id)?.name ?? "the new program"}.`);
+                setNotice("Your program is back to where your last workouts left it.");
               })
-              .catch(fail("Switch failed"))
-              .finally(() => setSwitching(false));
+              .catch(fail("Couldn't go back"));
           }}
         />
       )}
@@ -729,6 +791,11 @@ export default function SettingsPage() {
       </div>
     </div>
   );
+}
+
+function describeChange({ name, fromKg, toKg }: LiftChange): string {
+  if (toKg === undefined) return `${name} added back`;
+  return fromKg === undefined ? `${name} added back at ${fmtWeight(toKg)}` : `${name} ${fmtWeight(fromKg)} → ${fmtWeight(toKg)}`;
 }
 
 function GymPlatesSetting() {

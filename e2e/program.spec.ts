@@ -1,6 +1,6 @@
 /** Choosing how to train, and shaping a free-form routine in the app. */
 import { test, expect } from "./fixtures";
-import { createAccount, signInWithPasskey } from "./steps";
+import { createAccount, doWorkout, signInWithPasskey } from "./steps";
 
 test("Silvana builds her own routine, and it follows her to her other phone", async ({ phone }) => {
   const p = await phone();
@@ -79,4 +79,37 @@ test("trying a custom routine and coming back keeps the program's weights", asyn
   await tab("Program");
   await p.page.getByRole("button", { name: "Edit Bench press" }).first().click();
   await expect(weight).toHaveValue("47.5");
+});
+
+test("a switch can be undone, and a program put back to the last workout", async ({ phone }) => {
+  const p = await phone();
+  await createAccount(p.page, "Isaac", "StrongLifts 5×5");
+  const tab = (name: string) => p.page.getByRole("navigation").getByRole("link", { name }).click();
+  await doWorkout(p.page, 15); // all of Workout A: bench 20 → 22.5
+
+  await tab("Settings");
+  const goBack = p.page.getByRole("button", { name: /^Go back to my last workout/ });
+  await p.page.getByRole("button", { name: /^Custom routine/ }).click();
+  await p.page.getByRole("alertdialog").getByRole("button", { name: "Switch program" }).click();
+  await p.page.getByRole("button", { name: "Undo" }).click();
+  await expect(p.page.getByText("Switched to StrongLifts 5×5.")).toBeVisible();
+  await expect(goBack).toBeHidden();
+
+  // Lose the weight; the workout still knows it.
+  const weight = p.page.getByRole("spinbutton", { name: /Bench press starting weight/ });
+  await tab("Program");
+  await p.page.getByRole("button", { name: "Edit Bench press" }).first().click();
+  await expect(weight).toHaveValue("22.5");
+  await weight.fill("10");
+  await weight.blur();
+  await p.page.getByRole("button", { name: "Done" }).click();
+  await tab("Settings");
+  await expect(goBack).toContainText("Bench press 22.5kg");
+  await goBack.click();
+  await expect(p.page.getByRole("alertdialog")).toContainText("Bench press 10kg → 22.5kg");
+  await p.page.getByRole("alertdialog").getByRole("button", { name: "Go back" }).click();
+  await expect(goBack).toBeHidden();
+  await tab("Program");
+  await p.page.getByRole("button", { name: "Edit Bench press" }).first().click();
+  await expect(weight).toHaveValue("22.5");
 });
