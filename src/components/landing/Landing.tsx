@@ -184,6 +184,7 @@ export function Landing() {
           <li><a href="https://isaacrowntree.github.io/rampset/#self-host">Run your own copy</a></li>
           <li><a href="https://github.com/isaacrowntree/rampset">Source code on GitHub</a></li>
         </ul>
+        <p>The original Rampset: free, open source, and in your browser since July 2026.</p>
         <p>
           Rampset is an independent open-source project, not affiliated with or endorsed by StrongLifts
           or Madcow.

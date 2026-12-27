@@ -267,6 +267,9 @@
 .foot p {
   max-width: 62ch;
 }
+.foot p + p {
+  margin-top: 8px;
+}
 
 @media (min-width: 860px) {
   .picks {
