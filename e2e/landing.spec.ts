@@ -50,6 +50,7 @@ test("the page is there without JavaScript, for search engines and link previews
   expect((await request.get("/history")).headers()["x-robots-tag"]).toBe("noindex");
   expect(await (await request.get("/robots.txt")).text()).toContain("/sitemap.xml");
   expect((await request.get("/sitemap.xml")).headers()["content-type"]).toContain("application/xml");
+  expect(await (await request.get("/llms.txt")).text()).toContain("# Rampset");
   const html = await res.text();
   expect(html).toContain("application/ld+json");
   expect(html).toContain(HEADLINE);
